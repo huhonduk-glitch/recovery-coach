@@ -358,7 +358,7 @@ export default function WorkoutPlayerScreen() {
   const next = exercises[index + 1];
   const sets = interval ? 1 : (current.sets ?? 1);
   const mainLabel = resting
-    ? '그만 쉬고 시작'
+    ? `그만 쉬고 시작 (${clock(rest - seconds)})`
     : set < sets
       ? `${set}세트 완료`
       : isLastExercise
@@ -368,7 +368,9 @@ export default function WorkoutPlayerScreen() {
           : '다음 운동';
 
   return (
+    // 운동이 바뀌면 새로 그려서 맨 위(이름과 시계)부터 보이게 한다
     <Screen
+      key={index}
       scroll
       hero={
         <>
