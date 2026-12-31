@@ -8,12 +8,13 @@ import { Card } from './Card';
 import { OptionButton } from './OptionButton';
 
 interface Props {
-  agreed: boolean;
-  onToggle: () => void;
+  agreed?: boolean;
+  /** 없으면 동의 칸 없이 안내만 보여 준다 (화면의 단추가 동의를 겸할 때) */
+  onToggle?: () => void;
 }
 
 /** 개인정보 동의 한 칸. 무엇이든 저장하기 전에 보여 준다. */
-export function PrivacyConsentCard({ agreed, onToggle }: Props) {
+export function PrivacyConsentCard({ agreed = false, onToggle }: Props) {
   return (
     <Card title="개인정보 수집·이용">
       <Text style={styles.body}>
@@ -26,12 +27,14 @@ export function PrivacyConsentCard({ agreed, onToggle }: Props) {
         label="개인정보 안내 전문"
       />
       <Text style={styles.note}>{PRIVACY_MINOR_NOTICE}</Text>
-      <OptionButton
-        label="개인정보 수집·이용에 동의합니다"
-        multi
-        selected={agreed}
-        onPress={onToggle}
-      />
+      {onToggle ? (
+        <OptionButton
+          label="개인정보 수집·이용에 동의합니다"
+          multi
+          selected={agreed}
+          onPress={onToggle}
+        />
+      ) : null}
     </Card>
   );
 }

@@ -305,6 +305,13 @@ export default function AssessmentScreen() {
               <Text style={styles.skipText}>이 질문 건너뛰기</Text>
             </Pressable>
           ) : null}
+          <Pressable
+            onPress={() => router.replace('/(tabs)')}
+            accessibilityRole="button"
+            style={styles.skip}
+          >
+            <Text style={styles.skipText}>설문 하지 않고 홈으로</Text>
+          </Pressable>
         </View>
       }
     >

@@ -75,12 +75,19 @@ export default function PrivacyConsentScreen() {
           disabled={!readToEnd || !checked}
           loading={saving}
         />
+        <Button
+          label="설문 하지 않고 홈으로"
+          variant="outline"
+          onPress={() => router.replace('/(tabs)')}
+          style={styles.leave}
+        />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  leave: { marginTop: spacing.sm },
   root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },
