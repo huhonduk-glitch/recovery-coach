@@ -1,7 +1,13 @@
 import { JUMP_PHASE_PROGRAMS } from '@/data/jumpPrograms';
 import { CARDIO_PROGRAMS, RESISTANCE_PROGRAMS } from '@/data/trainingPrograms';
 import type { Assessment } from '@/features/assessment/assessmentTypes';
-import { exercisesFor, formatSeconds, intervalAt } from '@/features/exercise/workoutBuilder';
+import type { Exercise } from '@/features/exercise/exerciseTypes';
+import {
+  afterSet,
+  exercisesFor,
+  formatSeconds,
+  intervalAt,
+} from '@/features/exercise/workoutBuilder';
 
 const ALL = [...RESISTANCE_PROGRAMS, ...CARDIO_PROGRAMS];
 
@@ -40,6 +46,24 @@ describe('저항성 · 유산소 프로그램', () => {
   it('설문에서 10분 · 맨몸이라고 했어도 직접 고른 루틴은 줄이지 않는다', () => {
     const short = { availableTime: 10, equipment: ['bodyweight'] } as unknown as Assessment;
     for (const p of ALL) expect(exercisesFor(p, short)).toHaveLength(p.exerciseIds.length);
+  });
+});
+
+describe('세트와 휴식', () => {
+  const e = (category: string, sets: number | undefined, restSeconds: number) =>
+    ({ category, sets, restSeconds }) as unknown as Exercise;
+
+  it('세트 사이에 쉬고, 마지막 세트 뒤에는 다음 운동으로 넘어가서 쉰다', () => {
+    const list = [e('resistance', 2, 90), e('cooldown', undefined, 10)];
+    expect(afterSet(list, 0, 1)).toEqual({ index: 0, set: 2, rest: 90 });
+    expect(afterSet(list, 0, 2)).toEqual({ index: 1, set: 1, rest: 90 });
+    expect(afterSet(list, 1, 1)).toBeNull();
+  });
+
+  it('유산소는 세트로 나누지 않고 앞뒤로 따로 쉬지 않는다', () => {
+    const list = [e('resistance', 1, 60), e('cardio', 8, 90), e('cooldown', 1, 10)];
+    expect(afterSet(list, 0, 1)).toEqual({ index: 1, set: 1, rest: 0 });
+    expect(afterSet(list, 1, 1)).toEqual({ index: 2, set: 1, rest: 0 });
   });
 });
 
