@@ -15,7 +15,7 @@ import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const EXERCISE_DIR = join(process.cwd(), 'src', 'data', 'exercises');
-const PROGRAMS_FILE = join(process.cwd(), 'src', 'data', 'programs.ts');
+const PROGRAMS_FILE = join(process.cwd(), 'src', 'data', 'protocols.ts');
 const OUTPUT = join(process.cwd(), 'docs', 'MEDIA_PRIORITY.md');
 
 const CATEGORY_LABEL = {
@@ -30,6 +30,7 @@ const CATEGORY_LABEL = {
   peExam: '체대입시 실기',
   resistance: '저항성 운동',
   cardio: '유산소 운동',
+  cooldown: '쿨다운 스트레칭',
 };
 
 /**

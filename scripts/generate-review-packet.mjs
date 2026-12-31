@@ -27,6 +27,7 @@ const CATEGORY_LABEL = {
   peExam: '체대입시 실기',
   resistance: '저항성 운동',
   cardio: '유산소 운동',
+  cooldown: '쿨다운 스트레칭',
 };
 
 const EQUIP_LABEL = {

@@ -34,6 +34,7 @@ const CATEGORIES: { value: ExerciseCategory; label: string }[] = [
   { value: 'peExam', label: '체대입시' },
   { value: 'resistance', label: '저항성' },
   { value: 'cardio', label: '유산소' },
+  { value: 'cooldown', label: '쿨다운' },
 ];
 const LEVELS: { value: ExerciseLevel; label: string }[] = [
   { value: 'beginner', label: '초급' },

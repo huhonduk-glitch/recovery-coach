@@ -7,7 +7,7 @@ import { getRegionEducation } from '@/data/injuryEducation';
 import { allPrograms, getProgram } from '@/data/programs';
 import { assessmentStorage } from '@/features/assessment/assessmentStorage';
 import type { Exercise } from '@/features/exercise/exerciseTypes';
-import { exercisesFor, formatDuration } from '@/features/exercise/workoutBuilder';
+import { exercisesFor, formatDuration, groupByBlock } from '@/features/exercise/workoutBuilder';
 import { useLibrary } from '@/features/library/useLibrary';
 import {
   criteriaOf,
@@ -86,13 +86,27 @@ export default function ProgramDetailScreen() {
         />
       }
     >
-      {exercises.map((e, i) => (
-        <ExerciseCard
-          key={e.id}
-          exercise={e}
-          index={i}
-          onPress={() => router.push(`/workout/exercise/${e.id}?programId=${program.id}`)}
-        />
+      {groupByBlock(program, exercises).map((g, _, groups) => (
+        <View key={g.block}>
+          {groups.length > 1 ? (
+            <View style={styles.blockHead}>
+              <Text style={styles.blockTitle} accessibilityRole="header">
+                {g.label}
+              </Text>
+              <Text style={styles.item}>
+                {g.exercises.length}개, {formatDuration(g.seconds)}
+              </Text>
+            </View>
+          ) : null}
+          {g.exercises.map((e, i) => (
+            <ExerciseCard
+              key={e.id}
+              exercise={e}
+              index={i}
+              onPress={() => router.push(`/workout/exercise/${e.id}?programId=${program.id}`)}
+            />
+          ))}
+        </View>
       ))}
 
       <View style={styles.gap} />
@@ -155,6 +169,14 @@ const styles = StyleSheet.create({
   heroDesc: { ...typography.body, color: colors.onPrimaryMuted, marginTop: spacing.md },
   heroMeta: { ...typography.bodyStrong, color: colors.onPrimary, marginTop: spacing.sm },
   gap: { height: spacing.xl },
+  blockHead: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    justifyContent: 'space-between',
+    marginTop: spacing.xl,
+    marginBottom: spacing.xs,
+  },
+  blockTitle: { ...typography.title, color: colors.text },
   item: { ...typography.body, color: colors.textMuted },
   checkHint: { ...typography.small, color: colors.textMuted, marginVertical: spacing.sm },
   learnButton: { marginTop: spacing.md },
