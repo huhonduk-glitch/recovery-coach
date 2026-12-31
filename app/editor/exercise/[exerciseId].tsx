@@ -31,6 +31,8 @@ const CATEGORIES: { value: ExerciseCategory; label: string }[] = [
   { value: 'ankleRecovery', label: '발목 회복' },
   { value: 'neckUpperBackRecovery', label: '목·등 회복' },
   { value: 'peExam', label: '체대입시' },
+  { value: 'resistance', label: '저항성' },
+  { value: 'cardio', label: '유산소' },
 ];
 const REGIONS: { value: BodyRegion | null; label: string }[] = [
   { value: null, label: '해당 없음' },

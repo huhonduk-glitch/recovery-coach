@@ -1,4 +1,5 @@
 import type { Exercise } from '@/features/exercise/exerciseTypes';
+import { formatSeconds } from '@/features/exercise/workoutBuilder';
 
 import { ListRow } from './ListRow';
 
@@ -10,7 +11,7 @@ interface Props {
 
 export function describeVolume(e: Exercise): string {
   const sets = e.sets && e.sets > 1 ? ` x ${e.sets}세트` : '';
-  if (e.durationSeconds) return `${e.durationSeconds}초${sets}`;
+  if (e.durationSeconds) return `${formatSeconds(e.durationSeconds)}${sets}`;
   if (e.reps) return `${e.reps}회${sets}`;
   return '';
 }

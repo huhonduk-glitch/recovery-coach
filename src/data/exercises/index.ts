@@ -4,12 +4,14 @@ import { overriddenExercise, withExerciseOverrides } from '../libraryOverrides';
 
 import { ANKLE_EXERCISES } from './ankle';
 import { BACK_EXERCISES } from './back';
+import { CARDIO_EXERCISES } from './cardio';
 import { DYNAMIC_WARMUP_EXERCISES } from './dynamicWarmup';
 import { FUNCTIONAL_EXERCISES } from './functional';
 import { JUMP_EXERCISES } from './jump';
 import { KNEE_EXERCISES } from './knee';
 import { NECK_UPPER_BACK_EXERCISES } from './neckUpperBack';
 import { POSTURE_EXERCISES } from './posture';
+import { RESISTANCE_EXERCISES } from './resistance';
 import { SHOULDER_EXERCISES } from './shoulder';
 
 /** 전체 운동 목록 */
@@ -23,6 +25,8 @@ export const EXERCISES: readonly Exercise[] = [
   ...ANKLE_EXERCISES,
   ...NECK_UPPER_BACK_EXERCISES,
   ...JUMP_EXERCISES,
+  ...RESISTANCE_EXERCISES,
+  ...CARDIO_EXERCISES,
 ];
 
 const EXERCISE_MAP = new Map(EXERCISES.map((e) => [e.id, e]));

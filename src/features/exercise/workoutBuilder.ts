@@ -5,7 +5,7 @@ import { decideExerciseLevel } from '../assessment/assessmentEngine';
 import type { Assessment, Equipment } from '../assessment/assessmentTypes';
 import { estimateSeconds } from '../library/exerciseLibrary';
 
-import type { Exercise, Program } from './exerciseTypes';
+import type { Exercise, ExerciseCategory, Program } from './exerciseTypes';
 
 /**
  * 프로그램의 운동 목록을 사용자에 맞춰 걸러 낸다.
@@ -16,8 +16,6 @@ import type { Exercise, Program } from './exerciseTypes';
  * - 하루 가능 시간을 넘기지 않는 선까지만 담는다
  * - 정렬은 프로그램에 정의된 순서를 그대로 쓴다 (무작위 섞기 금지)
  */
-
-
 
 /** 최소한 이 개수는 보장한다. 시간이 모자라도 루틴이 비지 않게 한다. */
 const MIN_EXERCISE_COUNT = 3;
@@ -45,20 +43,25 @@ export function getProgramExercise(program: Program, id: string): Exercise | und
   const dose = program.doses?.[id];
   if (exercise === undefined || dose === undefined) return exercise;
 
-  const { note, ...amount } = dose;
+  const { note, perSide, ...amount } = dose;
   const dosed: Exercise = { ...exercise, ...amount };
   if (note !== undefined) dosed.doseNote = note;
-  return { ...dosed, estimatedSeconds: estimateSeconds(dosed) };
+  // 다음 운동으로 넘어갈 때도 한 번 쉰다. 유산소는 마지막 세트 뒤에 바로 넘어간다
+  const between = dosed.category === 'cardio' ? 0 : dosed.restSeconds;
+  const otherSide = perSide ? estimateSeconds({ ...dosed, restSeconds: 0 }) : 0;
+  return { ...dosed, estimatedSeconds: estimateSeconds(dosed) + between + otherSide };
 }
+
+const FIXED_CATEGORIES: readonly ExerciseCategory[] = ['peExam', 'resistance', 'cardio'];
 
 /**
  * 화면에 보여 줄 운동 목록.
  *
- * 설문을 했으면 장비·수준·시간에 맞춰 줄인다. 체대입시는 직접 고른 훈련이고
- * 순서와 양이 짜여 있으므로 줄이지 않는다.
+ * 설문을 했으면 장비·수준·시간에 맞춰 줄인다. 체대입시·저항성·유산소는 직접 고른
+ * 훈련이고 순서와 양이 짜여 있으므로 줄이지 않는다.
  */
 export function exercisesFor(program: Program, assessment: Assessment | null): Exercise[] {
-  if (assessment !== null && program.category !== 'peExam') {
+  if (assessment !== null && !FIXED_CATEGORIES.includes(program.category)) {
     const built = buildWorkout(program.id, assessment, decideExerciseLevel(assessment));
     if (built) return built.exercises;
   }
@@ -135,4 +138,33 @@ export function buildWorkout(
 export function formatDuration(seconds: number): string {
   const minutes = Math.max(1, Math.round(seconds / 60));
   return `${minutes}분`;
+}
+
+/** 화면에 적는 시간. 2분부터 딱 떨어지면 '4분', 아니면 '90초' */
+export function formatSeconds(seconds: number): string {
+  return seconds >= 120 && seconds % 60 === 0 ? `${seconds / 60}분` : `${seconds}초`;
+}
+
+export interface IntervalState {
+  /** 지금 몇 번째인지 (1부터) */
+  set: number;
+  stage: 'work' | 'rest' | 'done';
+  /** 이 구간의 남은 초 */
+  left: number;
+}
+
+/** 시작하고 elapsed 초가 지났을 때 인터벌의 어디쯤인지. 마지막 세트 뒤에는 쉬는 구간이 없다. */
+export function intervalAt(
+  elapsed: number,
+  sets: number,
+  work: number,
+  rest: number,
+): IntervalState {
+  const cycle = work + rest;
+  const index = Math.floor(elapsed / cycle);
+  if (elapsed >= sets * cycle - rest) return { set: sets, stage: 'done', left: 0 };
+  const into = elapsed % cycle;
+  return into < work
+    ? { set: index + 1, stage: 'work', left: work - into }
+    : { set: index + 1, stage: 'rest', left: cycle - into };
 }

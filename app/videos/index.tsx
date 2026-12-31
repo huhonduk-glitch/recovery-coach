@@ -19,6 +19,8 @@ const CATEGORY_LABEL: Record<Exercise['category'], string> = {
   ankleRecovery: '발목 회복',
   neckUpperBackRecovery: '목·등 회복',
   peExam: '체대입시',
+  resistance: '저항성',
+  cardio: '유산소',
 };
 
 type Filter = 'all' | 'hasVideo' | 'noVideo';

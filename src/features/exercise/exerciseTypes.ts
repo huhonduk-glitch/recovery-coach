@@ -9,7 +9,9 @@ export type ExerciseCategory =
   | 'kneeRecovery'
   | 'ankleRecovery'
   | 'neckUpperBackRecovery'
-  | 'peExam';          // 체대입시 실기
+  | 'peExam'           // 체대입시 실기
+  | 'resistance'       // 저항성
+  | 'cardio';          // 유산소
 
 /**
  * 회복운동 4단계
@@ -63,6 +65,8 @@ export interface Dose {
   reps?: number;
   durationSeconds?: number;
   restSeconds?: number;
+  /** 좌우를 따로 하는지. 시간 계산에서 두 배로 센다 */
+  perSide?: boolean;
   note?: string;
 }
 
