@@ -19,11 +19,7 @@ export function OptionButton({ label, selected, onPress, hint, multi = false }: 
       accessibilityRole={multi ? 'checkbox' : 'radio'}
       accessibilityState={{ selected, checked: selected }}
       accessibilityLabel={label}
-      style={({ pressed }) => [
-        styles.root,
-        selected && styles.selected,
-        pressed && styles.pressed,
-      ]}
+      style={({ pressed }) => [styles.root, selected && styles.selected, pressed && styles.pressed]}
     >
       <View style={[styles.mark, multi && styles.markSquare, selected && styles.markSelected]}>
         {selected ? <View style={[styles.dot, multi && styles.dotSquare]} /> : null}

@@ -41,8 +41,8 @@ export class ErrorBoundary extends Component<Props, State> {
         <ScrollView contentContainerStyle={styles.content}>
           <Text style={styles.title}>화면을 불러오지 못했어요</Text>
           <Text style={styles.body}>
-            일시적인 문제일 수 있어요. 다시 시도해 보시고, 계속 같은 문제가 생기면 앱을 껐다가
-            다시 켜 주세요. 저장된 기록은 지워지지 않습니다.
+            일시적인 문제일 수 있어요. 다시 시도해 보시고, 계속 같은 문제가 생기면 앱을 껐다가 다시
+            켜 주세요. 저장된 기록은 지워지지 않습니다.
           </Text>
 
           <Button

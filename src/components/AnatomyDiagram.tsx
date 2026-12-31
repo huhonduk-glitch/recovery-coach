@@ -113,10 +113,25 @@ function Shoulder({ on, width }: PartProps) {
       {/* 위팔뼈 */}
       <Rect x="46" y="58" width="13" height="32" rx="5" fill={BONE} stroke={BONE_EDGE} />
       {/* 관절와순 — 접시 테두리 */}
-      <Path d="M41 38 Q35 48 41 59" stroke={on('labrum')} strokeWidth={width('labrum')} fill="none" />
+      <Path
+        d="M41 38 Q35 48 41 59"
+        stroke={on('labrum')}
+        strokeWidth={width('labrum')}
+        fill="none"
+      />
       {/* 회전근개 — 머리를 감싸는 힘줄 */}
-      <Path d="M42 40 Q52 32 63 41" stroke={on('rotatorCuff')} strokeWidth={width('rotatorCuff')} fill="none" />
-      <Path d="M42 56 Q52 64 63 55" stroke={on('rotatorCuff')} strokeWidth={width('rotatorCuff')} fill="none" />
+      <Path
+        d="M42 40 Q52 32 63 41"
+        stroke={on('rotatorCuff')}
+        strokeWidth={width('rotatorCuff')}
+        fill="none"
+      />
+      <Path
+        d="M42 56 Q52 64 63 55"
+        stroke={on('rotatorCuff')}
+        strokeWidth={width('rotatorCuff')}
+        fill="none"
+      />
     </G>
   );
 }
@@ -148,8 +163,18 @@ function LowBack({ on, width }: PartProps) {
         <Rect key={y} x="26" y={y} width="30" height="8" rx="4" fill={on('disc')} />
       ))}
       {/* 심부 몸통 근육 — 앞뒤를 감싸는 띠 */}
-      <Path d="M20 14 Q14 50 20 90" stroke={on('deepCore')} strokeWidth={width('deepCore')} fill="none" />
-      <Path d="M76 14 Q84 50 76 90" stroke={on('deepCore')} strokeWidth={width('deepCore')} fill="none" />
+      <Path
+        d="M20 14 Q14 50 20 90"
+        stroke={on('deepCore')}
+        strokeWidth={width('deepCore')}
+        fill="none"
+      />
+      <Path
+        d="M76 14 Q84 50 76 90"
+        stroke={on('deepCore')}
+        strokeWidth={width('deepCore')}
+        fill="none"
+      />
     </G>
   );
 }
@@ -162,9 +187,30 @@ function Ankle({ on, width }: PartProps) {
       <Rect x="36" y="8" width="16" height="44" rx="5" fill={BONE} stroke={BONE_EDGE} />
       <Rect x="56" y="12" width="9" height="40" rx="4" fill={BONE} stroke={BONE_EDGE} />
       {/* 두 뼈를 묶는 인대 */}
-      <Line x1="52" y1="24" x2="56" y2="24" stroke={on('syndesmosis')} strokeWidth={width('syndesmosis')} />
-      <Line x1="52" y1="34" x2="56" y2="34" stroke={on('syndesmosis')} strokeWidth={width('syndesmosis')} />
-      <Line x1="52" y1="44" x2="56" y2="44" stroke={on('syndesmosis')} strokeWidth={width('syndesmosis')} />
+      <Line
+        x1="52"
+        y1="24"
+        x2="56"
+        y2="24"
+        stroke={on('syndesmosis')}
+        strokeWidth={width('syndesmosis')}
+      />
+      <Line
+        x1="52"
+        y1="34"
+        x2="56"
+        y2="34"
+        stroke={on('syndesmosis')}
+        strokeWidth={width('syndesmosis')}
+      />
+      <Line
+        x1="52"
+        y1="44"
+        x2="56"
+        y2="44"
+        stroke={on('syndesmosis')}
+        strokeWidth={width('syndesmosis')}
+      />
       {/* 목말뼈 */}
       <Ellipse cx="48" cy="60" rx="16" ry="9" fill={BONE} stroke={BONE_EDGE} />
       {/* 발꿈치뼈와 발 */}
@@ -176,7 +222,12 @@ function Ankle({ on, width }: PartProps) {
       <Line x1="36" y1="50" x2="28" y2="62" stroke={on('deltoid')} strokeWidth={width('deltoid')} />
       <Line x1="36" y1="50" x2="32" y2="66" stroke={on('deltoid')} strokeWidth={width('deltoid')} />
       {/* 아킬레스건 — 종아리에서 뒤꿈치로 */}
-      <Path d="M70 12 Q76 40 72 68" stroke={on('achilles')} strokeWidth={width('achilles') + 2} fill="none" />
+      <Path
+        d="M70 12 Q76 40 72 68"
+        stroke={on('achilles')}
+        strokeWidth={width('achilles') + 2}
+        fill="none"
+      />
     </G>
   );
 }
@@ -201,10 +252,25 @@ function Neck({ on, width }: PartProps) {
         <Rect key={y} x="38" y={y} width="18" height="8" rx="2" fill={on('thoracicSpine')} />
       ))}
       {/* 심부 목굽힘근 — 목뼈 앞을 지나는 선 */}
-      <Path d="M36 20 Q30 40 36 58" stroke={on('deepNeckFlexor')} strokeWidth={width('deepNeckFlexor')} fill="none" />
+      <Path
+        d="M36 20 Q30 40 36 58"
+        stroke={on('deepNeckFlexor')}
+        strokeWidth={width('deepNeckFlexor')}
+        fill="none"
+      />
       {/* 상부 승모근 — 뒤통수에서 어깨로 퍼지는 띠 */}
-      <Path d="M50 16 Q68 40 80 66" stroke={on('upperTrap')} strokeWidth={width('upperTrap')} fill="none" />
-      <Path d="M52 26 Q70 46 82 70" stroke={on('upperTrap')} strokeWidth={width('upperTrap')} fill="none" />
+      <Path
+        d="M50 16 Q68 40 80 66"
+        stroke={on('upperTrap')}
+        strokeWidth={width('upperTrap')}
+        fill="none"
+      />
+      <Path
+        d="M52 26 Q70 46 82 70"
+        stroke={on('upperTrap')}
+        strokeWidth={width('upperTrap')}
+        fill="none"
+      />
     </G>
   );
 }

@@ -62,14 +62,13 @@ export function WebStorageNotice({ dismissible = false }: { dismissible?: boolea
 
 const styles = StyleSheet.create({
   root: {
-    backgroundColor: colors.primaryLight,
-    borderWidth: 1,
-    borderColor: colors.primary,
     borderRadius: radius.md,
+    backgroundColor: colors.surfaceAlt,
     padding: spacing.lg,
+    marginTop: spacing.lg,
     marginBottom: spacing.lg,
   },
-  title: { ...typography.bodyStrong, color: colors.primaryDark, marginBottom: spacing.sm },
+  title: { ...typography.smallStrong, color: colors.text, marginBottom: spacing.sm },
   text: { ...typography.small, color: colors.text },
   dismiss: {
     alignSelf: 'flex-start',

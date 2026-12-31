@@ -183,9 +183,7 @@ function Editor({ exercise }: { exercise: Exercise }) {
 
         {customized ? (
           <>
-            <Text style={styles.customNote}>
-              이 동작은 앱에서 직접 바꾼 목록을 쓰고 있어요.
-            </Text>
+            <Text style={styles.customNote}>이 동작은 앱에서 직접 바꾼 목록을 쓰고 있어요.</Text>
             <Button
               label="기본 목록으로 되돌리기"
               variant="outline"
@@ -245,9 +243,7 @@ function Editor({ exercise }: { exercise: Exercise }) {
         </View>
 
         {error !== null ? <Text style={styles.error}>{error}</Text> : null}
-        {message !== null && error === null ? (
-          <Text style={styles.message}>{message}</Text>
-        ) : null}
+        {message !== null && error === null ? <Text style={styles.message}>{message}</Text> : null}
 
         <Button
           label={editingIndex === null ? '이 영상 추가하기' : '수정 내용 저장'}
@@ -327,7 +323,12 @@ function VideoRow({
       </View>
 
       <View style={styles.actions}>
-        <MiniButton label="↑" hint={`${index + 1}번째 영상 위로`} disabled={index === 0} onPress={onUp} />
+        <MiniButton
+          label="↑"
+          hint={`${index + 1}번째 영상 위로`}
+          disabled={index === 0}
+          onPress={onUp}
+        />
         <MiniButton
           label="↓"
           hint={`${index + 1}번째 영상 아래로`}

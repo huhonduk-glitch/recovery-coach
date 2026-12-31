@@ -24,7 +24,7 @@ export default function LearnHomeScreen() {
         accessibilityLabel="운동 지침 얼마나 움직여야 하나"
         style={({ pressed }) => [pressed && styles.pressed]}
       >
-        <Card title="얼마나 움직여야 하나" accent={colors.primary}>
+        <Card title="얼마나 움직여야 하나">
           <Text style={styles.cardBody}>
             {ACSM_EDITION.koreanName} {ACSM_EDITION.edition} 등 공개된 권고를 옮겨 정리했습니다.
             성인과 청소년 기준이 다릅니다.

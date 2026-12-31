@@ -31,6 +31,7 @@ describe('공용 PC 안내', () => {
 
   it.each([
     ['app/onboarding/safety.tsx', '동의 화면'],
+    ['app/safety-check.tsx', '안전 확인'],
     ['app/(tabs)/index.tsx', '홈'],
     ['app/(tabs)/settings.tsx', '내정보'],
   ])('%s (%s) 에 안내가 들어가 있다', (file) => {

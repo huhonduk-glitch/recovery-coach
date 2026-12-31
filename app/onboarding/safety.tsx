@@ -36,8 +36,7 @@ export default function SafetyConsentScreen() {
       >
         <Text style={styles.title}>이용 전 확인해 주세요</Text>
         <Text style={styles.subtitle}>
-          아래 내용을 끝까지 읽으신 뒤 동의해 주세요. 이 앱이 무엇을 하지 않는지가 특히
-          중요합니다.
+          아래 내용을 끝까지 읽으신 뒤 동의해 주세요. 이 앱이 무엇을 하지 않는지가 특히 중요합니다.
         </Text>
 
         {DISCLAIMER_FULL.map((line, index) => (
@@ -70,12 +69,19 @@ export default function SafetyConsentScreen() {
           disabled={!readToEnd || !checked}
           loading={saving}
         />
+        <Button
+          label="설문 하지 않고 홈으로"
+          variant="outline"
+          onPress={() => router.replace('/(tabs)')}
+          style={styles.leave}
+        />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  leave: { marginTop: spacing.sm },
   root: { flex: 1, backgroundColor: colors.background },
   flex: { flex: 1 },
   content: { paddingHorizontal: spacing.lg, paddingBottom: spacing.xl },

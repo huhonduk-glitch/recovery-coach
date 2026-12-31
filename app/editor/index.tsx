@@ -26,6 +26,7 @@ const CATEGORY_LABEL: Record<ExerciseCategory, string> = {
   kneeRecovery: '무릎 회복',
   ankleRecovery: '발목 회복',
   neckUpperBackRecovery: '목·등 회복',
+  peExam: '체대입시',
 };
 
 type Tab = 'exercise' | 'program';
@@ -75,8 +76,8 @@ export default function EditorHomeScreen() {
         운동·프로그램 편집
       </Text>
       <Text style={styles.desc}>
-        동작 설명과 코칭 문구를 선생님 표현으로 바꾸고, 세트·횟수와 프로그램 편성까지 직접
-        정하실 수 있어요.
+        동작 설명과 코칭 문구를 선생님 표현으로 바꾸고, 세트·횟수와 프로그램 편성까지 직접 정하실 수
+        있어요.
       </Text>
 
       <SafetyNotice
@@ -175,15 +176,7 @@ export default function EditorHomeScreen() {
   );
 }
 
-function Chip({
-  label,
-  active,
-  onPress,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-}) {
+function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}

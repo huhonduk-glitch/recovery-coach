@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import {
   Button,
   Card,
+  EmptyState,
   LoadingScreen,
   MissionList,
   NutritionCard,
@@ -22,6 +23,7 @@ import { colors, radius, spacing, typography } from '@/theme';
 /** 영양 추천 결과 */
 export default function NutritionResultScreen() {
   const [rec, setRec] = useState<NutritionRecommendation | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [student, setStudent] = useState(false);
   const [doneIds, setDoneIds] = useState<string[]>([]);
 
@@ -31,14 +33,27 @@ export default function NutritionResultScreen() {
       const [r, a] = await Promise.all([loadRecommendation(), assessmentStorage.get()]);
       if (cancelled) return;
       setRec(r?.nutrition ?? null);
-      setStudent(
-        a ? isStudentMode({ userType: a.userType, ageGroup: a.ageGroup }) : false,
-      );
+      setLoaded(true);
+      setStudent(a ? isStudentMode({ userType: a.userType, ageGroup: a.ageGroup }) : false);
     })();
     return () => {
       cancelled = true;
     };
   }, []);
+
+  if (loaded && rec === null) {
+    return (
+      <Screen footer={<Button label="닫기" variant="outline" onPress={() => router.back()} />}>
+        <Text style={styles.title}>내 영양 가이드</Text>
+        <EmptyState
+          title="식습관을 알려 주시면 맞춰 드려요"
+          description="설문에 답하면 내 목표에 맞는 가이드가 만들어져요. 영양 탭의 목표별 가이드는 설문 없이도 볼 수 있어요."
+          actionLabel="맞춤 설문 하기"
+          onAction={() => router.push('/assessment')}
+        />
+      </Screen>
+    );
+  }
 
   if (rec === null) {
     return <LoadingScreen message="영양 가이드를 준비하고 있어요" />;
@@ -65,7 +80,7 @@ export default function NutritionResultScreen() {
         <SafetyNotice tone="warning" title="목표를 조정했어요" text={rec.cautionMessages[0]} />
       ) : null}
 
-      <Card title="오늘의 우선순위" accent={colors.secondary}>
+      <Card title="오늘의 우선순위">
         <MissionList
           missions={rec.missions}
           doneIds={doneIds}
@@ -118,7 +133,7 @@ export default function NutritionResultScreen() {
       ) : null}
 
       {/* 체중 기준 단백질 목표. 체중을 입력하지 않았으면 g 수는 계산하지 않는다 */}
-      <Card title="하루 단백질 목표" accent={colors.primary}>
+      <Card title="하루 단백질 목표">
         <Text style={styles.proteinPerKg}>
           체중 1kg 당 {formatG(rec.proteinTarget.perKgMin)}~{formatG(rec.proteinTarget.perKgMax)}g
         </Text>
@@ -134,8 +149,8 @@ export default function NutritionResultScreen() {
           </>
         ) : (
           <Text style={styles.item}>
-            설문에서 체중을 알려 주시면 하루 목표 g 까지 계산해 드려요. 지금은 위 손 기준으로만 챙겨도
-            충분합니다.
+            설문에서 체중을 알려 주시면 하루 목표 g 까지 계산해 드려요. 지금은 위 손 기준으로만
+            챙겨도 충분합니다.
           </Text>
         )}
 

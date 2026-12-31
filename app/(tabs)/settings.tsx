@@ -43,8 +43,7 @@ export default function SettingsTabScreen() {
     assessment.exerciseBackground.squatExperience === 'none';
 
   function confirmDelete() {
-    const message =
-      '운동 기록, 설문 응답, 추천 결과가 모두 지워지고 되돌릴 수 없어요. 진행할까요?';
+    const message = '운동 기록, 설문 응답, 추천 결과가 모두 지워지고 되돌릴 수 없어요. 진행할까요?';
 
     // 웹에서는 Alert 대신 confirm 을 쓴다
     if (Platform.OS === 'web') {
@@ -64,9 +63,15 @@ export default function SettingsTabScreen() {
   }
 
   return (
-    <Screen>
-      <Text style={styles.title}>내정보</Text>
-
+    <Screen
+      hero={
+        <>
+          <Text style={styles.heroTitle} accessibilityRole="header">
+            내정보
+          </Text>
+        </>
+      }
+    >
       <Card title="현재 설정">
         <Row label="이용 모드" value={student ? '학생 모드' : '일반 모드'} />
         <Row
@@ -88,9 +93,10 @@ export default function SettingsTabScreen() {
         ) : null}
       </Card>
 
-      <Card title="설문">
+      <Card title="나에게 맞춘 추천 받기">
         <Text style={styles.desc}>
-          몸 상태나 목표가 바뀌었다면 설문을 다시 진행해 주세요. 추천 루틴이 새로 만들어집니다.
+          설문에 답하면 몸 상태와 식습관에 맞춘 루틴과 영양 가이드를 만들어 드려요. 하지 않아도 모든
+          운동을 이용할 수 있어요.
         </Text>
         {quickAnswered ? (
           <Text style={styles.note}>
@@ -99,7 +105,9 @@ export default function SettingsTabScreen() {
           </Text>
         ) : null}
         <Button
-          label={quickAnswered ? '자세히 설문하기' : '설문 다시 하기'}
+          label={
+            assessment === null ? '설문 하기' : quickAnswered ? '자세히 설문하기' : '설문 다시 하기'
+          }
           onPress={() => router.push('/assessment')}
           style={styles.button}
         />
@@ -107,8 +115,8 @@ export default function SettingsTabScreen() {
 
       <Card title="운동·프로그램 편집">
         <Text style={styles.desc}>
-          동작 설명과 코칭 문구를 선생님 표현으로 바꾸고, 세트·횟수와 프로그램 편성까지 직접
-          정하실 수 있어요. 고친 내용은 앱 전체에 바로 반영됩니다.
+          동작 설명과 코칭 문구를 선생님 표현으로 바꾸고, 세트·횟수와 프로그램 편성까지 직접 정하실
+          수 있어요. 고친 내용은 앱 전체에 바로 반영됩니다.
         </Text>
         <Text style={styles.note}>
           주의사항과 중단 기준은 비울 수 없고, 통증을 참으라는 표현은 저장되지 않습니다.
@@ -123,8 +131,8 @@ export default function SettingsTabScreen() {
 
       <Card title="동작 영상 관리">
         <Text style={styles.desc}>
-          동작마다 연결된 영상을 직접 추가하고, 순서를 바꾸고, 지울 수 있어요. 앱은 주소만
-          저장하고 재생은 원작자 채널에서 열립니다.
+          동작마다 연결된 영상을 직접 추가하고, 순서를 바꾸고, 지울 수 있어요. 앱은 주소만 저장하고
+          재생은 원작자 채널에서 열립니다.
         </Text>
         <Button
           label="동작 영상 관리하기"
@@ -135,6 +143,12 @@ export default function SettingsTabScreen() {
       </Card>
 
       <Card title="안전 안내">
+        <Button
+          label="앱 소개 보기"
+          variant="outline"
+          onPress={() => router.push('/onboarding')}
+          style={styles.introButton}
+        />
         <Button
           label={showDisclaimer ? '접기' : '안전 안내 다시 보기'}
           variant="outline"
@@ -164,8 +178,8 @@ export default function SettingsTabScreen() {
           지금까지의 설문 응답과 운동 기록을 모두 지웁니다. 되돌릴 수 없습니다.
         </Text>
         <Text style={styles.note}>
-          직접 등록하신 영상 목록과 편집한 운동·프로그램은 지워지지 않아요. 각 관리 화면에서
-          따로 되돌릴 수 있습니다.
+          직접 등록하신 영상 목록과 편집한 운동·프로그램은 지워지지 않아요. 각 관리 화면에서 따로
+          되돌릴 수 있습니다.
         </Text>
         <Button label="전체 삭제" variant="danger" onPress={confirmDelete} style={styles.button} />
       </Card>
@@ -183,7 +197,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  title: { ...typography.heading, color: colors.text, marginBottom: spacing.lg },
+  heroTitle: { ...typography.display, color: colors.onPrimary },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -194,6 +208,7 @@ const styles = StyleSheet.create({
   note: { ...typography.small, color: colors.secondary, marginTop: spacing.sm },
   desc: { ...typography.body, color: colors.textMuted },
   button: { marginTop: spacing.lg },
+  introButton: { marginBottom: spacing.sm },
   disclaimerList: { marginTop: spacing.lg, gap: spacing.sm },
   disclaimerItem: { ...typography.small, color: colors.textMuted },
 });

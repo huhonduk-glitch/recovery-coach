@@ -1,5 +1,6 @@
 import type { Program } from '@/features/exercise/exerciseTypes';
 
+import { JUMP_BOOST_PROGRAMS, JUMP_PHASE_PROGRAMS } from './jumpPrograms';
 import { overriddenProgram, withProgramOverrides } from './libraryOverrides';
 
 /**
@@ -238,6 +239,11 @@ export const PROGRAMS: readonly Program[] = [
     frequencyPerWeek: '주 5~7회',
     exerciseIds: ['knee-p1-01', 'knee-p1-02', 'knee-p1-03'],
     progressionRule: '통증이 3점 이하로 내려가면 2단계로 넘어갑니다.',
+    passCriteria: [
+      '평소 걸을 때 통증이 3점 이하예요',
+      '무릎이 붓거나 뜨겁지 않아요',
+      '1단계 운동을 정해진 횟수만큼 할 수 있어요',
+    ],
     stopRule: COMMON_STOP_RULE,
     caution: '무릎이 붓거나 잠기거나 꺾이는 느낌이 있으면 무리하지 마세요.',
   },
@@ -255,6 +261,11 @@ export const PROGRAMS: readonly Program[] = [
     frequencyPerWeek: '주 4~5회',
     exerciseIds: ['knee-p2-01', 'knee-p2-02', 'knee-p2-03'],
     progressionRule: '통증 없이 8회 이상 수행되면 3단계로 넘어갑니다.',
+    passCriteria: [
+      '2단계 운동을 통증 없이 8회 이상 해요',
+      '운동할 때 무릎이 안쪽으로 무너지지 않아요',
+      '운동한 다음 날 무릎이 붓지 않아요',
+    ],
     stopRule: COMMON_STOP_RULE,
     caution: '무릎이 안쪽으로 무너지면 범위를 줄이세요.',
   },
@@ -272,6 +283,11 @@ export const PROGRAMS: readonly Program[] = [
     frequencyPerWeek: '주 3회',
     exerciseIds: ['knee-p3-01', 'knee-p3-02', 'knee-p3-03'],
     progressionRule: '양쪽 다리 힘 차이가 줄면 4단계로 넘어갑니다.',
+    passCriteria: [
+      '3단계 운동을 통증 없이 정해진 횟수만큼 해요',
+      '양쪽 다리로 같은 횟수를 비슷한 힘으로 해요',
+      '계단을 내려올 때 아프거나 꺾이는 느낌이 없어요',
+    ],
     stopRule: COMMON_STOP_RULE,
     caution: '내려오는 동작을 더 천천히 통제하세요.',
   },
@@ -289,6 +305,11 @@ export const PROGRAMS: readonly Program[] = [
     frequencyPerWeek: '주 2~3회',
     exerciseIds: ['knee-p4-01', 'knee-p4-02', 'knee-p4-03'],
     progressionRule: '착지가 부드러워지면 속도와 높이를 늘려 보세요.',
+    passCriteria: [
+      '4단계 운동을 통증 없이 해요',
+      '착지할 때 무릎이 흔들리거나 안쪽으로 모이지 않아요',
+      '운동한 다음 날 무릎이 붓거나 아프지 않아요',
+    ],
     stopRule: COMMON_STOP_RULE,
     caution: '착지할 때 통증이 있으면 즉시 이전 단계로 돌아가세요.',
   },
@@ -432,6 +453,10 @@ export const PROGRAMS: readonly Program[] = [
     stopRule: COMMON_STOP_RULE,
     caution: '오래 앉아 있는 습관 자체를 줄이는 것이 가장 효과적입니다.',
   },
+
+  // ---------- 체대입시 ----------
+  ...JUMP_PHASE_PROGRAMS,
+  ...JUMP_BOOST_PROGRAMS,
 ];
 
 const PROGRAM_MAP = new Map(PROGRAMS.map((p) => [p.id, p]));

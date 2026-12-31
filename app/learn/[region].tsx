@@ -48,9 +48,7 @@ function RegionBody({ data }: { data: RegionEducation }) {
       <Card title="여기에 무엇이 있나">
         <AnatomyDiagram region={data.region} highlight={highlight} />
 
-        <Text style={styles.hint}>
-          아래 이름을 누르면 위 그림에서 그 구조물이 표시됩니다.
-        </Text>
+        <Text style={styles.hint}>아래 이름을 누르면 위 그림에서 그 구조물이 표시됩니다.</Text>
 
         <View style={styles.chipRow}>
           {data.structures.map((s) => {
@@ -125,7 +123,7 @@ function InjuryCard({
   onToggle: () => void;
 }) {
   return (
-    <Card accent={open ? colors.primary : undefined}>
+    <Card>
       <Pressable
         onPress={onToggle}
         accessibilityRole="button"

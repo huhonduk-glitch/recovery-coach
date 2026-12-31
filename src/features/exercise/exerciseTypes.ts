@@ -8,7 +8,8 @@ export type ExerciseCategory =
   | 'backRecovery'
   | 'kneeRecovery'
   | 'ankleRecovery'
-  | 'neckUpperBackRecovery';
+  | 'neckUpperBackRecovery'
+  | 'peExam';          // 체대입시 실기
 
 /**
  * 회복운동 4단계
@@ -52,6 +53,17 @@ export interface Exercise {
   thumbnailUrl: string | null;
   /** 루틴 시간 계산용 (초). 세트·휴식 포함 예상 소요 */
   estimatedSeconds: number;
+  /** 프로그램이 정한 강도 메모 (예: 70% 힘). 운동 자체가 아니라 프로그램에서 온다 */
+  doseNote?: string;
+}
+
+/** 같은 운동이라도 프로그램마다 달라지는 양. 없는 값은 운동의 기본값을 쓴다 */
+export interface Dose {
+  sets?: number;
+  reps?: number;
+  durationSeconds?: number;
+  restSeconds?: number;
+  note?: string;
 }
 
 export interface Program {
@@ -68,8 +80,12 @@ export interface Program {
   durationMinutes: number;
   frequencyPerWeek: string;
   exerciseIds: string[];
+  /** 운동 id → 이 프로그램에서 하는 양 */
+  doses?: Record<string, Dose>;
   /** 다음 단계로 넘어가는 기준 */
   progressionRule: string;
+  /** 스스로 확인하는 통과 기준. 없으면 progressionRule 하나를 쓴다 */
+  passCriteria?: string[];
   /** 중단해야 하는 기준 */
   stopRule: string;
   caution: string;

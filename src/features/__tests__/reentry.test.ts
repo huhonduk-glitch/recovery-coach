@@ -21,20 +21,20 @@ beforeEach(async () => {
 describe('설문을 마친 사용자의 재접속', () => {
   it('설문과 추천이 모두 있으면 홈으로 간다', () => {
     expect(
-      resolveGateRoute({ consentValid: true, privacyValid: true, hasAssessment: true, blocked: false }),
+      resolveGateRoute({ consentValid: true, privacyValid: true, hasAssessment: true, blocked: false, checkValid: false }),
     ).toBe('/(tabs)');
   });
 
-  it('설문을 아직 안 했으면 설문으로 간다', () => {
+  it('설문을 아직 안 했어도 홈으로 간다', () => {
     expect(
-      resolveGateRoute({ consentValid: true, privacyValid: true, hasAssessment: false, blocked: false }),
-    ).toBe('/assessment');
+      resolveGateRoute({ consentValid: true, privacyValid: true, hasAssessment: false, blocked: false, checkValid: false }),
+    ).toBe('/(tabs)');
   });
 
-  it('동의가 없으면 온보딩으로 간다', () => {
+  it('동의가 없어도 둘러볼 수 있게 홈으로 간다', () => {
     expect(
-      resolveGateRoute({ consentValid: false, privacyValid: false, hasAssessment: true, blocked: false }),
-    ).toBe('/onboarding');
+      resolveGateRoute({ consentValid: false, privacyValid: false, hasAssessment: true, blocked: false, checkValid: false }),
+    ).toBe('/(tabs)');
   });
 });
 
@@ -102,13 +102,13 @@ describe('위험 신호로 차단된 사용자의 재접속', () => {
     expect(rec?.riskLevel).toBe('red');
 
     expect(
-      resolveGateRoute({ consentValid: true, privacyValid: true, hasAssessment: true, blocked: true }),
+      resolveGateRoute({ consentValid: true, privacyValid: true, hasAssessment: true, blocked: true, checkValid: false }),
     ).toBe('/assessment/blocked');
   });
 });
 
 describe('데이터 삭제 후에는 처음부터 시작한다', () => {
-  it('전체 삭제하면 온보딩으로 돌아간다', async () => {
+  it('전체 삭제하면 동의와 설문이 사라진다', async () => {
     await consentStorage.save(DISCLAIMER_VERSION);
     await assessmentStorage.save(makeAssessment());
 

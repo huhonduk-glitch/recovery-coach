@@ -23,11 +23,11 @@ export default function GuidelinesScreen() {
         얼마나 움직여야 하나
       </Text>
       <Text style={styles.desc}>
-        아래는 앱이 만든 숫자가 아니라, 이미 공개되어 있는 권고를 옮겨 적은 것입니다. 개인에게
-        맞춘 운동 처방이 아닙니다.
+        아래는 앱이 만든 숫자가 아니라, 이미 공개되어 있는 권고를 옮겨 적은 것입니다. 개인에게 맞춘
+        운동 처방이 아닙니다.
       </Text>
 
-      <Card title="기준이 되는 지침" accent={colors.primary}>
+      <Card title="기준이 되는 지침">
         <Text style={styles.editionName}>{ACSM_EDITION.koreanName}</Text>
         <Text style={styles.editionValue}>{ACSM_EDITION.edition}</Text>
         <Text style={styles.editionNote}>{ACSM_EDITION.examNote}</Text>
@@ -52,12 +52,16 @@ export default function GuidelinesScreen() {
         </Card>
       ))}
 
-      <SafetyNotice tone="warning" title="이 숫자를 그대로 쓰면 안 되는 경우" items={GUIDELINE_CAUTIONS} />
+      <SafetyNotice
+        tone="warning"
+        title="이 숫자를 그대로 쓰면 안 되는 경우"
+        items={GUIDELINE_CAUTIONS}
+      />
 
       <Card title="학교에서 쓰실 때">
         <Text style={styles.body}>
-          성인 기준과 청소년 기준이 다릅니다. 학생에게 성인 기준(주 150분)을 그대로 안내하면
-          오히려 적게 움직이는 목표가 됩니다. 청소년은 하루 단위로 봅니다.
+          성인 기준과 청소년 기준이 다릅니다. 학생에게 성인 기준(주 150분)을 그대로 안내하면 오히려
+          적게 움직이는 목표가 됩니다. 청소년은 하루 단위로 봅니다.
         </Text>
         <Text style={styles.body}>
           또한 위 숫자는 &lsquo;건강을 지키기 위한 활동량&rsquo; 이고, 경기력 향상을 위한 훈련량과는

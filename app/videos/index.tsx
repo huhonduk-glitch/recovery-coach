@@ -18,6 +18,7 @@ const CATEGORY_LABEL: Record<Exercise['category'], string> = {
   kneeRecovery: '무릎 회복',
   ankleRecovery: '발목 회복',
   neckUpperBackRecovery: '목·등 회복',
+  peExam: '체대입시',
 };
 
 type Filter = 'all' | 'hasVideo' | 'noVideo';
@@ -30,20 +31,22 @@ export default function VideoManagerScreen() {
 
   const rows = useMemo(() => {
     const q = keyword.trim();
-    return allExercises().map((exercise) => ({
-      exercise,
-      count: resolveVideos(overrides, exercise.id).length,
-      customized: isCustomized(overrides, exercise.id),
-    })).filter((row) => {
-      if (filter === 'hasVideo' && row.count === 0) return false;
-      if (filter === 'noVideo' && row.count > 0) return false;
-      if (q.length === 0) return true;
-      return (
-        row.exercise.name.includes(q) ||
-        row.exercise.id.includes(q) ||
-        CATEGORY_LABEL[row.exercise.category].includes(q)
-      );
-    });
+    return allExercises()
+      .map((exercise) => ({
+        exercise,
+        count: resolveVideos(overrides, exercise.id).length,
+        customized: isCustomized(overrides, exercise.id),
+      }))
+      .filter((row) => {
+        if (filter === 'hasVideo' && row.count === 0) return false;
+        if (filter === 'noVideo' && row.count > 0) return false;
+        if (q.length === 0) return true;
+        return (
+          row.exercise.name.includes(q) ||
+          row.exercise.id.includes(q) ||
+          CATEGORY_LABEL[row.exercise.category].includes(q)
+        );
+      });
   }, [overrides, keyword, filter]);
 
   const withVideo = useMemo(

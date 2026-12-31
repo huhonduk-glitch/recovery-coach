@@ -17,8 +17,8 @@ import type { Goal, PurposeId, RedFlagId, TrackId } from './assessmentTypes';
  *    다만 확인 항목이 다릅니다. 아래 PURPOSE_TRACK_FLAG_IDS 참고.
  * 2. 목적 트랙에서 아픈 곳이 있다고 답하면 **설문 트랙으로 넘깁니다.**
  *    아픈 몸에 목적만 보고 운동을 주지 않습니다.
- * 3. 목적 트랙에서는 부위별 회복운동을 제공하지 않습니다.
- *    회복운동은 통증 정도와 단계 판정이 있어야 배정할 수 있습니다.
+ * 3. 목적만 보고 부위별 회복운동을 추천하지 않습니다.
+ *    메뉴에서 직접 고르면 위험 신호 12개와 통증 점수를 먼저 확인합니다. (§24)
  * ─────────────────────────────────────────────────────────────
  */
 
@@ -131,7 +131,7 @@ export function purposeToGoals(id: PurposeId): Goal[] {
   }
 }
 
-/** 회복운동 카테고리 (목적 트랙에서 제공하지 않는 것) */
+/** 회복운동 카테고리 (시작하려면 위험 신호 12개를 모두 확인한다) */
 export const RECOVERY_CATEGORIES: readonly ExerciseCategory[] = [
   'shoulderRecovery',
   'backRecovery',
@@ -139,12 +139,6 @@ export const RECOVERY_CATEGORIES: readonly ExerciseCategory[] = [
   'ankleRecovery',
   'neckUpperBackRecovery',
 ];
-
-/** 이 트랙에서 보여 줄 수 있는 운동 카테고리인지 */
-export function isCategoryAllowed(track: TrackId, category: ExerciseCategory): boolean {
-  if (track === 'assessment') return true;
-  return !RECOVERY_CATEGORIES.includes(category);
-}
 
 /**
  * 목적 트랙으로 시작했지만 아픈 곳이 있다고 답한 경우.

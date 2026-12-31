@@ -114,7 +114,7 @@ npm run videos:check   # 몇 개 연결됐는지 확인
 |---|---|
 | [docs/VIDEO_GUIDE.md](docs/VIDEO_GUIDE.md) | 저작권 규칙, 영상 고르는 기준 |
 | [docs/VIDEO_CANDIDATES.md](docs/VIDEO_CANDIDATES.md) | 1순위 운동 후보 링크 (**검수 전**) |
-| [docs/MEDIA_PRIORITY.md](docs/MEDIA_PRIORITY.md) | 86개 제작 우선순위 |
+| [docs/MEDIA_PRIORITY.md](docs/MEDIA_PRIORITY.md) | 93개 제작 우선순위 |
 
 > **링크는 되고, 파일은 안 됩니다.** 영상을 내려받아 앱에 넣는 것은 저작권 침해입니다.
 > 조회수가 높다고 안전한 영상은 아닙니다. 선정 기준은 VIDEO_GUIDE 를 따르세요.
@@ -148,7 +148,7 @@ npm run images:check  # 지금 몇 개가 준비됐는지 확인
 | [docs/SAFETY_POLICY.md](docs/SAFETY_POLICY.md) | **안전 정책 — 다른 모든 요구사항보다 우선** |
 | [docs/CONTENT_GUIDE.md](docs/CONTENT_GUIDE.md) | 운동·영양 콘텐츠 작성 규칙, Phase 정의, 검수 체크리스트 |
 | [docs/ROADMAP.md](docs/ROADMAP.md) | 마일스톤 M0~M8, 단계별 체크리스트, 리스크 |
-| [docs/IMAGE_LIST.md](docs/IMAGE_LIST.md) | 동작 이미지 86개 제작 목록 (자동 생성) |
+| [docs/IMAGE_LIST.md](docs/IMAGE_LIST.md) | 동작 이미지 93개 제작 목록 (자동 생성) |
 | [docs/MEDIA_PRIORITY.md](docs/MEDIA_PRIORITY.md) | 이미지·영상 제작 우선순위 (자동 생성) |
 | [docs/VIDEO_GUIDE.md](docs/VIDEO_GUIDE.md) | 영상 저작권 규칙과 선정 기준 |
 | [docs/VIDEO_CANDIDATES.md](docs/VIDEO_CANDIDATES.md) | 영상 후보 링크 (검수 전) |
@@ -171,7 +171,7 @@ npm run images:check  # 지금 몇 개가 준비됐는지 확인
 - [x] M1 프로젝트 셋업 (Expo + TypeScript + Expo Router + 테마 + 저장소 + 테스트)
 - [x] M2 안전 레이어 (동의 · 위험 신호 체크 · 상담 안내 · 전역 라우트 가드)
 - [x] M3 설문 & 룰 기반 추천 엔진
-- [x] M4 운동 콘텐츠 86개 · 프로그램 23개 · 루틴 실행 화면
+- [x] M4 운동 콘텐츠 93개 · 프로그램 30개 · 루틴 실행 화면
 - [x] M5 영양 4트랙 · 기록 · 내정보
 - [x] 빠른 시작(설문 건너뛰기) · 웹 배포 지원
 - [ ] M6 다듬기 (이미지·접근성·실기기)
@@ -338,7 +338,7 @@ npm run review:workbook
 '진행현황' 시트가 표시한 개수를 자동으로 세어 줍니다.
 
 담긴 내용: 위험 신호 12문항 / 위험도 4단계 / 통증 배정 기준 / 운동 중 대응 기준 /
-운동 86개 전체 / 영양 4트랙 / 학생 보호 규칙 / 검수자 서명란
+운동 93개 전체 / 영양 4트랙 / 학생 보호 규칙 / 검수자 서명란
 
 각 항목에 **구체적인 질문**과 O·△·X 표시란이 있어, 검수자가 바로 판단을 적을 수 있습니다.
 코드가 바뀌면 다시 실행해 주세요. 문서와 코드가 어긋나면 테스트가 실패합니다.

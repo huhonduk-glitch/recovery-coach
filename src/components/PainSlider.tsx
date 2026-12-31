@@ -19,6 +19,13 @@ function scoreColor(score: PainScore): string {
   return colors.danger;
 }
 
+/** 고르기 전 칸 색. 4점과 7점에서 안내가 바뀌는 것을 눈으로 보여 준다. */
+function zoneColor(score: PainScore): string {
+  if (score <= 3) return colors.secondaryLight;
+  if (score <= 6) return colors.warningLight;
+  return colors.dangerLight;
+}
+
 /** 아래 요약 문구의 글자색. 흰 배경 위라 진한 색을 쓴다. */
 function scoreTextColor(score: PainScore): string {
   if (score <= 3) return colors.secondaryText;
@@ -48,7 +55,7 @@ export function PainSlider({ value, onChange, label = '지금 통증은 몇 점�
               accessibilityLabel={`통증 ${score}점, ${painScoreLabel(score)}`}
               style={[
                 styles.cell,
-                selected && { backgroundColor: scoreColor(score), borderColor: scoreColor(score) },
+                { backgroundColor: selected ? scoreColor(score) : zoneColor(score) },
               ]}
             >
               <Text style={[styles.cellText, selected && styles.cellTextSelected]}>{score}</Text>
@@ -63,7 +70,7 @@ export function PainSlider({ value, onChange, label = '지금 통증은 몇 점�
       </View>
 
       {value !== null ? (
-        <View style={[styles.readout, { borderColor: scoreColor(value) }]}>
+        <View style={styles.readout}>
           <Text style={[styles.readoutScore, { color: scoreTextColor(value) }]}>{value}점</Text>
           <Text style={styles.readoutLabel}>{painScoreLabel(value)}</Text>
         </View>
@@ -82,20 +89,17 @@ const styles = StyleSheet.create({
    * 눈금이 9에서 끝나는 것처럼 보이고 통증이 낮아 보이는 착시가 생긴다.
    * (2026-09-03 실제 제보) 그래서 줄바꿈을 막고 칸이 폭을 나눠 갖게 한다.
    */
-  row: { flexDirection: 'row', flexWrap: 'nowrap', gap: 3 },
+  row: { flexDirection: 'row', flexWrap: 'nowrap', gap: 2 },
   cell: {
     flex: 1,
     // 아주 좁은 화면에서도 숫자가 잘리지 않을 만큼은 지킨다
-    minWidth: 26,
+    minWidth: 20,
     height: MIN_TOUCH_SIZE,
     borderRadius: radius.sm,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  cellText: { ...typography.bodyStrong, color: colors.textMuted },
+  cellText: { ...typography.bodyStrong, color: colors.text },
   cellTextSelected: { color: colors.onPrimary },
   scaleRow: {
     flexDirection: 'row',
@@ -106,14 +110,10 @@ const styles = StyleSheet.create({
   scaleEnd: { ...typography.caption, color: colors.textDisabled },
   readout: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'baseline',
     gap: spacing.sm,
     marginTop: spacing.md,
-    padding: spacing.md,
-    borderWidth: 1,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
   },
-  readoutScore: { ...typography.title },
+  readoutScore: { ...typography.heading },
   readoutLabel: { ...typography.body, color: colors.textMuted, flex: 1 },
 });

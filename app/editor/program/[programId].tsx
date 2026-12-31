@@ -31,6 +31,7 @@ const CATEGORIES: { value: ExerciseCategory; label: string }[] = [
   { value: 'kneeRecovery', label: '무릎 회복' },
   { value: 'ankleRecovery', label: '발목 회복' },
   { value: 'neckUpperBackRecovery', label: '목·등 회복' },
+  { value: 'peExam', label: '체대입시' },
 ];
 const LEVELS: { value: ExerciseLevel; label: string }[] = [
   { value: 'beginner', label: '초급' },
@@ -316,10 +317,15 @@ function Editor({ initial, isNew }: { initial: Program; isNew: boolean }) {
           value={draft.category}
           onChange={(v) => set('category', v)}
         />
-        <Picker label="난이도" options={LEVELS} value={draft.level} onChange={(v) => set('level', v)} />
+        <Picker
+          label="난이도"
+          options={LEVELS}
+          value={draft.level}
+          onChange={(v) => set('level', v)}
+        />
       </Card>
 
-      <Card title="안전" accent={colors.danger}>
+      <Card title="안전">
         <Field
           label="중단 기준 (비울 수 없어요)"
           value={draft.stopRule}

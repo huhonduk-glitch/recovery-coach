@@ -1,27 +1,33 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
   Button,
   Card,
+  describeVolume,
   ExerciseFigure,
   PainSlider,
   ProgressBar,
   SafetyNotice,
   Screen,
 } from '@/components';
-import { getExercises } from '@/data/exercises';
 import { getProgram } from '@/data/programs';
-import { adjustDuringWorkout, decideExerciseLevel } from '@/features/assessment/assessmentEngine';
+import {
+  adjustDuringWorkout,
+  PAIN_PHASE1_THRESHOLD,
+  PAIN_STOP_THRESHOLD,
+} from '@/features/assessment/assessmentEngine';
 import { assessmentStorage } from '@/features/assessment/assessmentStorage';
 import type { PainScore } from '@/features/assessment/assessmentTypes';
 import type { Exercise } from '@/features/exercise/exerciseTypes';
-import { buildWorkout } from '@/features/exercise/workoutBuilder';
+import { exercisesFor } from '@/features/exercise/workoutBuilder';
 import { logStorage } from '@/features/logs/logStorage';
 import type { RPE, WorkoutLog } from '@/features/logs/logTypes';
 import { useLibrary } from '@/features/library/useLibrary';
-import { colors, radius, spacing, typography } from '@/theme';
+import { scopeForCategory } from '@/features/assessment/safetyCheck';
+import { parsePain } from '@/features/progress/phase';
+import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '@/theme';
 import { COMMON_STOP_SIGNS } from '@/utils/safety';
 
 type Stage = 'before' | 'playing' | 'painCheck' | 'stopped' | 'finish';
@@ -37,13 +43,13 @@ const RPE_VALUES: RPE[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 export default function WorkoutPlayerScreen() {
   // 앱에서 고친 운동·프로그램이 바뀌면 이 화면도 다시 그린다
   useLibrary();
-  const { programId } = useLocalSearchParams<{ programId: string }>();
+  const { programId, pain } = useLocalSearchParams<{ programId: string; pain?: string }>();
   const program = programId ? getProgram(programId) : undefined;
 
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [index, setIndex] = useState(0);
   const [stage, setStage] = useState<Stage>('before');
-  const [beforePain, setBeforePain] = useState<PainScore | null>(null);
+  const [beforePain, setBeforePain] = useState<PainScore | null>(() => parsePain(pain));
   const [afterPain, setAfterPain] = useState<PainScore | null>(null);
   const [checkPain, setCheckPain] = useState<PainScore | null>(null);
   const [rpe, setRpe] = useState<RPE | null>(null);
@@ -62,15 +68,7 @@ export default function WorkoutPlayerScreen() {
       if (!program) return;
       const assessment = await assessmentStorage.get();
       if (cancelled) return;
-
-      if (assessment) {
-        const built = buildWorkout(program.id, assessment, decideExerciseLevel(assessment));
-        if (built) {
-          setExercises(built.exercises);
-          return;
-        }
-      }
-      setExercises(getExercises(program.exerciseIds));
+      setExercises(exercisesFor(program, assessment));
     })();
     return () => {
       cancelled = true;
@@ -121,16 +119,24 @@ export default function WorkoutPlayerScreen() {
 
   // ---------- 운동 전 ----------
   if (stage === 'before') {
+    const tooPainful = beforePain !== null && beforePain >= PAIN_STOP_THRESHOLD;
+    const painfulForTraining =
+      !tooPainful &&
+      beforePain !== null &&
+      beforePain >= PAIN_PHASE1_THRESHOLD &&
+      scopeForCategory(program.category) === 'training';
+
     return (
       <Screen
         footer={
           <Button
             label="시작하기"
+            variant="go"
             onPress={() => {
               setStage('playing');
               setRunning(true);
             }}
-            disabled={beforePain === null}
+            disabled={beforePain === null || tooPainful}
           />
         }
       >
@@ -138,6 +144,21 @@ export default function WorkoutPlayerScreen() {
         <Text style={styles.subtitle}>시작하기 전에 지금 상태를 알려 주세요.</Text>
 
         <PainSlider value={beforePain} onChange={setBeforePain} />
+
+        {tooPainful ? (
+          <SafetyNotice
+            tone="danger"
+            title="오늘은 시작하지 않는 게 좋겠어요"
+            text="통증이 7점 이상이면 운동을 안내하지 않아요. 정형외과·재활의학과 진료나 물리치료사·건강운동관리사 상담을 먼저 받아 주세요."
+          />
+        ) : null}
+        {painfulForTraining ? (
+          <SafetyNotice
+            tone="warning"
+            title="트레이닝보다 회복이 먼저예요"
+            text="오늘은 운동 탭의 재활에서 아픈 부위를 골라 가볍게 시작하는 것을 권합니다."
+          />
+        ) : null}
 
         <SafetyNotice tone="danger" title="이럴 때는 멈추세요" items={[...COMMON_STOP_SIGNS]} />
       </Screen>
@@ -183,7 +204,11 @@ export default function WorkoutPlayerScreen() {
         {verdict ? (
           <SafetyNotice
             tone={
-              verdict.action === 'stop' ? 'danger' : verdict.action === 'reduce' ? 'warning' : 'info'
+              verdict.action === 'stop'
+                ? 'danger'
+                : verdict.action === 'reduce'
+                  ? 'warning'
+                  : 'info'
             }
             title={verdict.message}
             items={verdict.action === 'reduce' ? verdict.hints : undefined}
@@ -273,15 +298,54 @@ export default function WorkoutPlayerScreen() {
   }
 
   const next = exercises[index + 1];
-  const volume = current.durationSeconds
-    ? `${current.durationSeconds}초`
-    : `${current.reps ?? 0}회 x ${current.sets ?? 1}세트`;
 
   return (
     <Screen
       scroll
+      hero={
+        <>
+          <ProgressBar current={index + 1} total={exercises.length} onMat />
+          <Text style={styles.exerciseName} accessibilityRole="header">
+            {current.name}
+          </Text>
+          <Text style={styles.volume}>{describeVolume(current)}</Text>
+          {current.doseNote ? <Text style={styles.dose}>{current.doseNote}</Text> : null}
+          {current.restSeconds > 0 && (current.sets ?? 1) > 1 ? (
+            <Text style={styles.dose}>세트 사이 {current.restSeconds}초 쉬기</Text>
+          ) : null}
+
+          <View style={styles.timerRow}>
+            <Text style={styles.timer}>
+              {String(Math.floor(seconds / 60)).padStart(2, '0')}:
+              {String(seconds % 60).padStart(2, '0')}
+            </Text>
+            {target ? <Text style={styles.dose}>목표 {target}초</Text> : null}
+            <Pressable
+              onPress={() => setRunning((r) => !r)}
+              accessibilityRole="button"
+              style={styles.pause}
+            >
+              <Text style={styles.pauseText}>{running ? '일시정지' : '이어서'}</Text>
+            </Pressable>
+          </View>
+        </>
+      }
       footer={
         <View style={styles.footerCol}>
+          <Button
+            label={isLastExercise ? '마치기' : '다음 운동'}
+            variant="go"
+            onPress={() => {
+              setCompletedIds((ids) => [...ids, current.id]);
+              setSeconds(0);
+              if (isLastExercise) {
+                setRunning(false);
+                setStage('finish');
+              } else {
+                setIndex((i) => i + 1);
+              }
+            }}
+          />
           <View style={styles.footerRow}>
             <Button
               label="통증 체크"
@@ -293,52 +357,20 @@ export default function WorkoutPlayerScreen() {
               style={styles.flex}
             />
             <Button
-              label={isLastExercise ? '마치기' : '다음 운동'}
-              onPress={() => {
-                setCompletedIds((ids) => [...ids, current.id]);
-                setSeconds(0);
-                if (isLastExercise) {
-                  setRunning(false);
-                  setStage('finish');
-                } else {
-                  setIndex((i) => i + 1);
-                }
+              label="운동 중단하기"
+              variant="danger"
+              onPress={async () => {
+                setRunning(false);
+                await saveLog('other');
+                setStage('stopped');
               }}
               style={styles.flex}
             />
           </View>
-          <Button
-            label="운동 중단하기"
-            variant="danger"
-            onPress={async () => {
-              setRunning(false);
-              await saveLog('other');
-              setStage('stopped');
-            }}
-          />
         </View>
       }
     >
-      <ProgressBar current={index + 1} total={exercises.length} />
-
-      <Text style={styles.exerciseName}>{current.name}</Text>
-      <Text style={styles.volume}>{volume}</Text>
-
       <ExerciseFigure exercise={current} compact />
-
-      <View style={styles.timerBox}>
-        <Text style={styles.timer}>
-          {String(Math.floor(seconds / 60)).padStart(2, '0')}:
-          {String(seconds % 60).padStart(2, '0')}
-        </Text>
-        {target ? <Text style={styles.timerTarget}>목표 {target}초</Text> : null}
-        <Button
-          label={running ? '일시정지' : '이어서'}
-          variant="outline"
-          onPress={() => setRunning((r) => !r)}
-          style={styles.timerButton}
-        />
-      </View>
 
       {easierMode ? (
         <SafetyNotice
@@ -384,20 +416,27 @@ const styles = StyleSheet.create({
   subtitle: { ...typography.body, color: colors.textMuted, marginBottom: spacing.xl },
   sectionTitle: { ...typography.title, color: colors.text, marginTop: spacing.lg },
   hint: { ...typography.small, color: colors.textMuted, marginBottom: spacing.md },
-  exerciseName: { ...typography.exerciseName, color: colors.text },
-  volume: { ...typography.title, color: colors.primary, marginBottom: spacing.lg },
-  timerBox: {
+  exerciseName: { ...typography.exerciseName, color: colors.onPrimary },
+  volume: { ...typography.heading, color: colors.tape, marginBottom: spacing.xs },
+  dose: { ...typography.body, color: colors.onPrimaryMuted },
+  timerRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    padding: spacing.xl,
-    marginBottom: spacing.lg,
+    flexWrap: 'wrap',
+    columnGap: spacing.md,
+    marginTop: spacing.lg,
   },
-  timer: { fontSize: 44, fontWeight: '700', color: colors.text },
-  timerTarget: { ...typography.small, color: colors.textMuted, marginTop: spacing.xs },
-  timerButton: { marginTop: spacing.lg, minWidth: 160 },
+  timer: { ...typography.measure, color: colors.onPrimary },
+  pause: {
+    minHeight: MIN_TOUCH_SIZE,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    marginLeft: 'auto',
+    borderWidth: 1.5,
+    borderColor: colors.onPrimary,
+    borderRadius: radius.md,
+  },
+  pauseText: { ...typography.bodyStrong, color: colors.onPrimary },
   stepRow: { flexDirection: 'row', marginBottom: spacing.sm },
   stepNumber: {
     ...typography.bodyStrong,
