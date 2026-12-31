@@ -150,7 +150,15 @@ export default function AssessmentScreen() {
     base.push('redFlags');
 
     if (surveyMode === 'full') {
-      base.push('background', 'weight', 'nutritionGoal', 'nutritionHabit', 'allergies', 'eatingRisk', 'condition');
+      base.push(
+        'background',
+        'weight',
+        'nutritionGoal',
+        'nutritionHabit',
+        'allergies',
+        'eatingRisk',
+        'condition',
+      );
     }
     return base;
   }, [trackChoice, purposeHasPain, surveyMode, state.painRegions.length]);
@@ -255,7 +263,9 @@ export default function AssessmentScreen() {
       case 'redFlags':
         return state.redFlagsConfirmed || state.redFlags.length > 0;
       case 'background':
-        return state.background.frequency !== undefined && state.background.squatExperience !== undefined;
+        return (
+          state.background.frequency !== undefined && state.background.squatExperience !== undefined
+        );
       case 'weight':
         // 선택 입력이라 비워도 넘어갈 수 있다
         return true;
@@ -545,7 +555,10 @@ export default function AssessmentScreen() {
 
       {step === 'time' ? (
         <>
-          <Question title="하루에 운동할 수 있는 시간은?" hint="이 시간에 맞춰 루틴을 만들어 드려요." />
+          <Question
+            title="하루에 운동할 수 있는 시간은?"
+            hint="이 시간에 맞춰 루틴을 만들어 드려요."
+          />
           {AVAILABLE_TIME_CHOICES.map((c) => (
             <OptionButton
               key={c.value}

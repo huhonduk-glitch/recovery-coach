@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, ExerciseCard, OptionButton, Screen, SafetyNotice } from '@/components';
 import { getRegionEducation } from '@/data/injuryEducation';
@@ -9,7 +9,12 @@ import { assessmentStorage } from '@/features/assessment/assessmentStorage';
 import type { Exercise } from '@/features/exercise/exerciseTypes';
 import { exercisesFor, formatDuration } from '@/features/exercise/workoutBuilder';
 import { useLibrary } from '@/features/library/useLibrary';
-import { criteriaOf, isPassed, phaseCheckStorage, type PhaseChecks } from '@/features/progress/phase';
+import {
+  criteriaOf,
+  isPassed,
+  phaseCheckStorage,
+  type PhaseChecks,
+} from '@/features/progress/phase';
 import { colors, spacing, typography } from '@/theme';
 import { COMMON_STOP_SIGNS } from '@/utils/safety';
 
@@ -55,20 +60,70 @@ export default function ProgramDetailScreen() {
   );
   const nextHref: Href = next ? `/workout/${next.id}` : '/workout/list/functional';
 
+  const [head = '', tail] = program.title.split(' · ');
+
   return (
     <Screen
+      hero={
+        <>
+          <Text style={styles.heroTitle} accessibilityRole="header">
+            {head}
+          </Text>
+          {tail ? <Text style={styles.heroSub}>{tail}</Text> : null}
+          <Text style={styles.heroDesc}>{program.description}</Text>
+          <Text style={styles.heroMeta}>
+            {formatDuration(totalSeconds)}, {program.frequencyPerWeek}
+          </Text>
+        </>
+      }
       footer={
         <Button
-          label="루틴 시작하기"
-          onPress={() => router.push({ pathname: '/workout/player', params: { programId: program.id, pain } })}
+          label="운동 시작"
+          variant="go"
+          onPress={() =>
+            router.push({ pathname: '/workout/player', params: { programId: program.id, pain } })
+          }
         />
       }
     >
-      <Text style={styles.title}>{program.title}</Text>
-      <Text style={styles.meta}>
-        {formatDuration(totalSeconds)} · 운동 {exercises.length}개 · {program.frequencyPerWeek}
-      </Text>
-      <Text style={styles.desc}>{program.description}</Text>
+      {exercises.map((e, i) => (
+        <ExerciseCard
+          key={e.id}
+          exercise={e}
+          index={i}
+          onPress={() => router.push(`/workout/exercise/${e.id}?programId=${program.id}`)}
+        />
+      ))}
+
+      <View style={styles.gap} />
+      <Card title="다음 단계 기준">
+        <Text style={styles.item}>{program.progressionRule}</Text>
+        {program.phase !== null ? (
+          <>
+            <Text style={styles.checkHint}>
+              해당하면 눌러 주세요. 모두 채우면 다음으로 넘어가요.
+            </Text>
+            {criteriaOf(program).map((c) => (
+              <OptionButton
+                key={c}
+                label={c}
+                multi
+                selected={(checks[program.id] ?? []).includes(c)}
+                onPress={() => void phaseCheckStorage.toggle(program.id, c).then(setChecks)}
+              />
+            ))}
+            {isPassed(program, checks) ? (
+              <Button
+                label={next ? `${next.phase}단계 보기` : '기능성 운동으로 이어 가기'}
+                onPress={() => router.push(nextHref)}
+              />
+            ) : null}
+          </>
+        ) : null}
+      </Card>
+
+      <SafetyNotice tone="warning" title="주의" text={program.caution} />
+      <SafetyNotice tone="danger" title="이럴 때는 멈추세요" items={[...COMMON_STOP_SIGNS]} />
 
       <Card title="이런 분께 권합니다">
         <Text style={styles.item}>{program.targetUser}</Text>
@@ -89,52 +144,17 @@ export default function ProgramDetailScreen() {
           />
         </Card>
       ) : null}
-
-      <SafetyNotice tone="warning" title="주의" text={program.caution} />
-      <SafetyNotice tone="danger" title="이럴 때는 멈추세요" items={[...COMMON_STOP_SIGNS]} />
-
-      <Text style={styles.sectionTitle}>운동 목록</Text>
-      {exercises.map((e, i) => (
-        <ExerciseCard
-          key={e.id}
-          exercise={e}
-          index={i}
-          onPress={() => router.push(`/workout/exercise/${e.id}?programId=${program.id}`)}
-        />
-      ))}
-
-      <Card title="다음 단계 기준">
-        <Text style={styles.item}>{program.progressionRule}</Text>
-        {program.phase !== null ? (
-          <>
-            <Text style={styles.checkHint}>해당하면 눌러 주세요. 모두 채우면 다음으로 넘어가요.</Text>
-            {criteriaOf(program).map((c) => (
-              <OptionButton
-                key={c}
-                label={c}
-                multi
-                selected={(checks[program.id] ?? []).includes(c)}
-                onPress={() => void phaseCheckStorage.toggle(program.id, c).then(setChecks)}
-              />
-            ))}
-            {isPassed(program, checks) ? (
-              <Button
-                label={next ? `${next.phase}단계 보기` : '기능성 운동으로 이어 가기'}
-                onPress={() => router.push(nextHref)}
-              />
-            ) : null}
-          </>
-        ) : null}
-      </Card>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
   title: { ...typography.heading, color: colors.text, marginBottom: spacing.xs },
-  meta: { ...typography.small, color: colors.primary, marginBottom: spacing.md },
-  desc: { ...typography.body, color: colors.textMuted, marginBottom: spacing.xl },
-  sectionTitle: { ...typography.title, color: colors.text, marginBottom: spacing.md },
+  heroTitle: { ...typography.display, color: colors.onPrimary },
+  heroSub: { ...typography.title, color: colors.onPrimary, marginTop: spacing.xs },
+  heroDesc: { ...typography.body, color: colors.onPrimaryMuted, marginTop: spacing.md },
+  heroMeta: { ...typography.bodyStrong, color: colors.onPrimary, marginTop: spacing.sm },
+  gap: { height: spacing.xl },
   item: { ...typography.body, color: colors.textMuted },
   checkHint: { ...typography.small, color: colors.textMuted, marginVertical: spacing.sm },
   learnButton: { marginTop: spacing.md },

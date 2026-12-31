@@ -73,16 +73,15 @@ export default function ProgramListScreen() {
   const finished = recovery && pain === 0 && final !== undefined && isPassed(final, checks);
 
   return (
-    <Screen>
-      <Text style={styles.title} accessibilityRole="header">
-        {item.label}
-      </Text>
-
+    <Screen
+      hero={
+        <Text style={styles.heroTitle} accessibilityRole="header">
+          {item.label}
+        </Text>
+      }
+    >
       {recovery ? (
-        <>
-          <Text style={styles.subtitle}>오늘 통증 점수를 고르면 시작할 단계를 알려 드려요.</Text>
-          <PainSlider value={pain} onChange={setPain} />
-        </>
+        <PainSlider value={pain} onChange={setPain} label="오늘 통증은 몇 점인가요?" />
       ) : null}
 
       {recovery && pain !== null && suggested === null ? (
@@ -94,7 +93,7 @@ export default function ProgramListScreen() {
       ) : null}
 
       {finished ? (
-        <Card title="마지막 단계까지 통과했어요" accent={colors.secondary}>
+        <Card title="마지막 단계까지 통과했어요">
           <Text style={styles.body}>이제 기본 움직임을 다지는 트레이닝으로 이어 갈 수 있어요.</Text>
           <Button
             label="기능성 운동으로 이어 가기"
@@ -123,7 +122,7 @@ export default function ProgramListScreen() {
 
 const styles = StyleSheet.create({
   title: { ...typography.heading, color: colors.text, marginBottom: spacing.sm },
-  subtitle: { ...typography.body, color: colors.textMuted, marginBottom: spacing.lg },
+  heroTitle: { ...typography.display, color: colors.onPrimary },
   body: { ...typography.body, color: colors.text },
   button: { marginTop: spacing.md },
 });

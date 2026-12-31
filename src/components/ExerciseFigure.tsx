@@ -52,18 +52,18 @@ export function ExerciseFigure({ exercise, compact = false }: Props) {
 
   return (
     <View
-      style={[styles.placeholder, { minHeight: height }]}
+      style={styles.placeholder}
       accessibilityLabel={`${exercise.name} — 동작 사진은 준비 중입니다. 아래 글 설명을 따라 해 주세요.`}
     >
-      <BodyDiagram region={exercise.bodyRegion} size={compact ? 70 : 90} />
+      {exercise.bodyRegion ? (
+        <BodyDiagram region={exercise.bodyRegion} size={compact ? 40 : 70} />
+      ) : null}
 
       <View style={styles.textArea}>
         <Text style={styles.title}>
           {exercise.bodyRegion ? `${REGION_LABEL[exercise.bodyRegion]} 부위 운동` : '전신 운동'}
         </Text>
-        <Text style={styles.body}>
-          동작 사진은 준비 중이에요. 아래 설명과 핵심 포인트만 따라 하셔도 충분합니다.
-        </Text>
+        <Text style={styles.body}>동작 사진은 준비 중이에요. 아래 설명을 따라 하세요.</Text>
       </View>
     </View>
   );
@@ -89,8 +89,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: spacing.lg,
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.lg,
     padding: spacing.lg,
     marginBottom: spacing.lg,

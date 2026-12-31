@@ -5,7 +5,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { SafetyGate } from '@/components/SafetyGate';
-import { colors, paperTheme } from '@/theme';
+import { colors, installFonts, paperTheme } from '@/theme';
+
+installFonts();
 
 /**
  * 앱 루트 레이아웃.

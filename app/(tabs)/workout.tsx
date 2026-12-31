@@ -1,126 +1,87 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Screen } from '@/components';
-import { MENU, type MenuItem } from '@/data/menu';
-import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '@/theme';
+import { ListRow, Screen } from '@/components';
+import { MENU } from '@/data/menu';
+import { colors, MIN_TOUCH_SIZE, spacing, typography } from '@/theme';
 
 /** 운동 탭 — 재활 / 트레이닝 메뉴 */
 export default function WorkoutTabScreen() {
   const { section } = useLocalSearchParams<{ section?: string }>();
   const current = MENU.find((s) => s.id === section) ?? MENU[0]!;
+  const waiting = current.groups.flatMap((g) => g.items.filter((i) => i.category === null));
 
   return (
-    <Screen>
-      <Text style={styles.title} accessibilityRole="header">
-        운동
-      </Text>
-
-      <View style={styles.tabs}>
-        {MENU.map((s) => {
-          const active = s.id === current.id;
-          return (
-            <Pressable
-              key={s.id}
-              onPress={() => router.setParams({ section: s.id })}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              style={[styles.tab, active && styles.tabActive]}
-            >
-              <Text style={[styles.tabText, active && styles.tabTextActive]}>{s.label}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      <Text style={styles.subtitle}>{current.desc}</Text>
-
-      {current.groups.map((group) => (
-        <View key={group.label} style={styles.group}>
-          <Text style={styles.groupTitle}>{group.label}</Text>
-          {group.items.map((item) => (
-            <MenuRow key={item.id} item={item} />
-          ))}
+    <Screen
+      hero={
+        <View style={styles.tabs}>
+          {MENU.map((s) => {
+            const active = s.id === current.id;
+            return (
+              <Pressable
+                key={s.id}
+                onPress={() => router.setParams({ section: s.id })}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: active }}
+                style={[styles.tab, active && styles.tabActive]}
+              >
+                <Text style={[styles.tabText, active && styles.tabTextActive]}>{s.label}</Text>
+              </Pressable>
+            );
+          })}
         </View>
-      ))}
+      }
+    >
+      {current.groups.map((group) => {
+        const open = group.items.filter((i) => i.category !== null);
+        if (open.length === 0) return null;
+        return (
+          <View key={group.label} style={styles.group}>
+            {current.groups.length > 1 ? (
+              <Text style={styles.groupTitle}>{group.label}</Text>
+            ) : null}
+            {open.map((item) => (
+              <ListRow
+                key={item.id}
+                title={item.label}
+                desc={item.desc}
+                onPress={() =>
+                  router.push(
+                    item.category === 'peExam' ? '/workout/jump' : `/workout/list/${item.id}`,
+                  )
+                }
+              />
+            ))}
+          </View>
+        );
+      })}
 
-      <Pressable
+      <ListRow
+        title="알아보기"
+        desc="얼마나 움직여야 하는지, 부위별로 어떤 손상이 흔한지"
         onPress={() => router.push('/learn')}
-        accessibilityRole="button"
-        accessibilityLabel="알아보기. 운동 지침과 부위별 손상"
-        style={({ pressed }) => [styles.row, styles.learn, pressed && styles.pressed]}
-      >
-        <View style={styles.rowBody}>
-          <Text style={styles.rowTitle}>알아보기</Text>
-          <Text style={styles.rowDesc}>얼마나 움직여야 하는지, 부위별로 어떤 손상이 흔한지</Text>
-        </View>
-        <Text style={styles.arrow}>›</Text>
-      </Pressable>
+      />
+      {waiting.length > 0 ? (
+        <Text style={styles.waiting}>
+          준비하고 있어요: {waiting.map((i) => i.label.replaceAll(' · ', ', ')).join(', ')}
+        </Text>
+      ) : null}
     </Screen>
   );
 }
 
-function MenuRow({ item }: { item: MenuItem }) {
-  const disabled = item.category === null;
-  return (
-    <Pressable
-      disabled={disabled}
-      onPress={() =>
-        router.push(item.category === 'peExam' ? '/workout/jump' : `/workout/list/${item.id}`)
-      }
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      accessibilityLabel={`${item.label}. ${item.desc}`}
-      style={({ pressed }) => [
-        styles.row,
-        disabled && styles.rowDisabled,
-        pressed && styles.pressed,
-      ]}
-    >
-      <View style={styles.rowBody}>
-        <Text style={[styles.rowTitle, disabled && styles.rowTitleDisabled]}>{item.label}</Text>
-        <Text style={styles.rowDesc}>{item.desc}</Text>
-      </View>
-      {disabled ? null : <Text style={styles.arrow}>›</Text>}
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  title: { ...typography.heading, color: colors.text, marginBottom: spacing.lg },
-  subtitle: { ...typography.body, color: colors.textMuted, marginBottom: spacing.lg },
-  tabs: { flexDirection: 'row', gap: spacing.sm, marginBottom: spacing.md },
+  tabs: { flexDirection: 'row', gap: spacing.xl },
   tab: {
-    flex: 1,
     minHeight: MIN_TOUCH_SIZE,
-    alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    borderBottomWidth: 4,
+    borderBottomColor: 'transparent',
   },
-  tabActive: { backgroundColor: colors.primary, borderColor: colors.primary },
-  tabText: { ...typography.bodyStrong, color: colors.textMuted },
+  tabActive: { borderBottomColor: colors.tape },
+  tabText: { ...typography.heading, color: colors.onPrimaryMuted },
   tabTextActive: { color: colors.onPrimary },
-  group: { marginBottom: spacing.lg },
-  groupTitle: { ...typography.title, color: colors.text, marginBottom: spacing.sm },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    minHeight: MIN_TOUCH_SIZE,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.md,
-    padding: spacing.lg,
-    marginBottom: spacing.sm,
-  },
-  rowDisabled: { backgroundColor: colors.surfaceAlt },
-  learn: { borderColor: colors.primary },
-  pressed: { opacity: 0.75 },
-  rowBody: { flex: 1 },
-  rowTitle: { ...typography.bodyStrong, color: colors.text },
-  rowTitleDisabled: { color: colors.textMuted },
-  rowDesc: { ...typography.small, color: colors.textMuted, marginTop: spacing.xxs },
-  arrow: { ...typography.title, color: colors.primary, marginLeft: spacing.md },
+  group: { marginBottom: spacing.xl },
+  groupTitle: { ...typography.smallStrong, color: colors.textMuted },
+  waiting: { ...typography.small, color: colors.textMuted, marginTop: spacing.lg },
 });

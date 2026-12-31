@@ -27,17 +27,13 @@ export function EmptyState({ title, description, actionLabel, onAction }: Props)
 const styles = StyleSheet.create({
   root: {
     backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
     borderRadius: radius.lg,
     padding: spacing.xl,
-    alignItems: 'center',
   },
-  title: { ...typography.title, color: colors.text, textAlign: 'center' },
+  title: { ...typography.title, color: colors.text },
   description: {
     ...typography.body,
     color: colors.textMuted,
-    textAlign: 'center',
     marginTop: spacing.sm,
   },
   button: { marginTop: spacing.xl, alignSelf: 'stretch' },

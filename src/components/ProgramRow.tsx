@@ -1,9 +1,7 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
-
 import type { Program } from '@/features/exercise/exerciseTypes';
-import { colors, spacing, typography } from '@/theme';
+import { exercisesFor, formatDuration } from '@/features/exercise/workoutBuilder';
 
-import { Card } from './Card';
+import { ListRow } from './ListRow';
 
 interface Props {
   program: Program;
@@ -12,30 +10,20 @@ interface Props {
   badge?: string;
 }
 
-/** 프로그램 목록 한 칸 */
+/** 프로그램 목록 한 줄. 「무릎 회복 2단계 · 안정화」는 2단계 / 안정화로 나눠 보여 준다. */
 export function ProgramRow({ program, onPress, badge }: Props) {
+  const [head = program.title, tail] = program.title.split(' · ');
+  // 상세 화면과 같은 방식으로 계산해 두 화면의 시간이 어긋나지 않게 한다
+  const seconds = exercisesFor(program, null).reduce((sum, e) => sum + e.estimatedSeconds, 0);
   return (
-    <Pressable
+    <ListRow
+      lead={tail ? head.split(' ').pop() : undefined}
+      title={tail ?? head}
+      desc={badge ? `${badge}. ${program.description}` : program.description}
+      value={formatDuration(seconds)}
+      current={badge !== undefined}
       onPress={onPress}
-      accessibilityRole="button"
       accessibilityLabel={badge ? `${program.title}, ${badge}` : program.title}
-    >
-      <Card title={program.title} accent={badge ? colors.primary : undefined}>
-        {badge ? <Text style={styles.badge}>{badge}</Text> : null}
-        <Text style={styles.meta}>
-          {program.durationMinutes}분 · 운동 {program.exerciseIds.length}개 ·{' '}
-          {program.frequencyPerWeek}
-        </Text>
-        <Text style={styles.desc}>{program.description}</Text>
-        <Text style={styles.target}>대상: {program.targetUser}</Text>
-      </Card>
-    </Pressable>
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  badge: { ...typography.bodyStrong, color: colors.primary, marginBottom: spacing.xs },
-  meta: { ...typography.small, color: colors.primary },
-  desc: { ...typography.body, color: colors.text, marginTop: spacing.sm },
-  target: { ...typography.small, color: colors.textMuted, marginTop: spacing.sm },
-});

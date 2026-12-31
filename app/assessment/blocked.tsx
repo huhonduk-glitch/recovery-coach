@@ -3,10 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { Button, Card, Screen, SafetyNotice } from '@/components';
-import {
-  assessmentStorage,
-  recommendationStorage,
-} from '@/features/assessment/assessmentStorage';
+import { assessmentStorage, recommendationStorage } from '@/features/assessment/assessmentStorage';
 import { RED_FLAG_QUESTIONS } from '@/features/assessment/assessmentQuestions';
 import { safetyCheckStorage } from '@/features/assessment/safetyCheck';
 import { EMERGENCY_FLAG_IDS, isStudentMode } from '@/features/assessment/assessmentTypes';
@@ -66,7 +63,11 @@ export default function BlockedScreen() {
   }
 
   return (
-    <Screen footer={<Button label="상태가 나아졌어요 · 다시 확인하기" variant="outline" onPress={restart} />}>
+    <Screen
+      footer={
+        <Button label="상태가 나아졌어요 · 다시 확인하기" variant="outline" onPress={restart} />
+      }
+    >
       {emergency ? (
         <SafetyNotice tone="danger" title={EMERGENCY_NOTICE.title} text={EMERGENCY_NOTICE.body} />
       ) : null}
@@ -95,7 +96,11 @@ export default function BlockedScreen() {
       </Card>
 
       {!emergency ? (
-        <SafetyNotice tone="danger" title="바로 도움이 필요한 경우" text={CONSULT_GUIDE.emergency} />
+        <SafetyNotice
+          tone="danger"
+          title="바로 도움이 필요한 경우"
+          text={CONSULT_GUIDE.emergency}
+        />
       ) : null}
 
       <View style={styles.retryBox}>

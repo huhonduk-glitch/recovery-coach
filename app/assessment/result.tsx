@@ -89,7 +89,7 @@ export default function AssessmentResultScreen() {
 
       {workout ? (
         <>
-          <Card title="추천 루틴" accent={RISK_COLOR[rec.riskLevel]}>
+          <Card title="추천 루틴">
             <Text style={styles.programTitle}>{workout.program.title}</Text>
             <Text style={styles.programMeta}>
               {formatDuration(workout.totalSeconds)} · 운동 {workout.exercises.length}개 ·{' '}

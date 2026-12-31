@@ -1,42 +1,64 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { Button, Card, MissionList, Screen, SafetyNotice, WebStorageNotice } from '@/components';
-import { MENU } from '@/data/menu';
-import { getProgram } from '@/data/programs';
+import {
+  Button,
+  Card,
+  describeVolume,
+  ListRow,
+  LoadingScreen,
+  MissionList,
+  Screen,
+  WebStorageNotice,
+} from '@/components';
+import { allPrograms } from '@/data/programs';
 import { assessmentStorage } from '@/features/assessment/assessmentStorage';
-import { loadRecommendation } from '@/features/assessment/recommendationService';
-import { maxPainScore } from '@/features/assessment/assessmentEngine';
 import type { Recommendation } from '@/features/assessment/recommendation';
-import { formatDuration } from '@/features/exercise/workoutBuilder';
+import { loadRecommendation } from '@/features/assessment/recommendationService';
+import type { Exercise } from '@/features/exercise/exerciseTypes';
+import { exercisesFor, formatDuration } from '@/features/exercise/workoutBuilder';
 import { logStorage } from '@/features/logs/logStorage';
-import type { WorkoutLog } from '@/features/logs/logTypes';
-import { colors, radius, spacing, typography } from '@/theme';
+import { phaseCheckStorage, todayProgram, type TodayProgram } from '@/features/progress/phase';
+import { jumpRecordStorage } from '@/features/records/jumpRecords';
+import { colors, spacing, typography } from '@/theme';
 import { DISCLAIMER_SHORT } from '@/utils/safety';
 
-/** 홈 — 이어서 하기, 재활/트레이닝, 맞춤 추천, 영양 미션, 통증 점수, 이번 주 완료율 */
+const PREVIEW_COUNT = 5;
+
+interface HomeData {
+  today: TodayProgram | null;
+  exercises: Exercise[];
+  rec: Recommendation | null;
+  weekCount: number;
+  jumpCm: number | null;
+}
+
+/** 홈 — 오늘 할 운동 하나를 바로 보여 준다. 묻거나 고르게 하지 않는다. */
 export default function HomeScreen() {
-  const [rec, setRec] = useState<Recommendation | null>(null);
-  const [painScore, setPainScore] = useState<number | null>(null);
-  const [weekCount, setWeekCount] = useState(0);
-  const [lastLog, setLastLog] = useState<WorkoutLog | null>(null);
+  const [data, setData] = useState<HomeData | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       let cancelled = false;
       (async () => {
-        const [r, a, count, recent] = await Promise.all([
+        const [rec, assessment, weekCount, logs, checks, jumps] = await Promise.all([
           loadRecommendation(),
           assessmentStorage.get(),
           logStorage.completedThisWeek(),
-          logStorage.recent(1),
+          logStorage.list(),
+          phaseCheckStorage.get(),
+          jumpRecordStorage.list(),
         ]);
         if (cancelled) return;
-        setRec(r);
-        setPainScore(a ? maxPainScore(a.painDetails) : null);
-        setWeekCount(count);
-        setLastLog(recent[0] ?? null);
+        const today = todayProgram(allPrograms(), logs, checks, rec?.exerciseProgramId ?? null);
+        setData({
+          today,
+          exercises: today ? exercisesFor(today.program, assessment) : [],
+          rec,
+          weekCount,
+          jumpCm: jumps[0]?.cm ?? null,
+        });
       })();
       return () => {
         cancelled = true;
@@ -44,85 +66,73 @@ export default function HomeScreen() {
     }, []),
   );
 
-  const workout = rec?.workout ?? null;
-  const lastProgram = lastLog ? getProgram(lastLog.programId) : undefined;
-  const painDelta =
-    lastLog?.beforePainScore != null && lastLog?.afterPainScore != null
-      ? lastLog.afterPainScore - lastLog.beforePainScore
-      : null;
+  if (data === null) return <LoadingScreen />;
+
+  const { today, exercises, rec, weekCount, jumpCm } = data;
+  const [head = '', tail] = today?.program.title.split(' · ') ?? [];
+  const seconds = exercises.reduce((sum, e) => sum + e.estimatedSeconds, 0);
+  const rest = exercises.length - PREVIEW_COUNT;
 
   return (
-    <Screen>
-      <Text style={styles.greeting}>안녕하세요</Text>
-      <Text style={styles.headline}>오늘은 무엇을 할까요?</Text>
+    <Screen
+      hero={
+        today ? (
+          <>
+            <Text style={styles.reason}>{today.reason}</Text>
+            <Text style={styles.title} accessibilityRole="header">
+              {head}
+            </Text>
+            {tail ? <Text style={styles.subtitle}>{tail}</Text> : null}
 
-      <WebStorageNotice dismissible />
+            <View style={styles.list}>
+              {exercises.slice(0, PREVIEW_COUNT).map((e) => (
+                <View key={e.id} style={styles.item}>
+                  <Text style={styles.itemName} numberOfLines={1}>
+                    {e.name}
+                  </Text>
+                  <Text style={styles.itemVolume}>{describeVolume(e)}</Text>
+                </View>
+              ))}
+              {rest > 0 ? <Text style={styles.more}>그리고 {rest}개 더</Text> : null}
+            </View>
 
-      {lastProgram ? (
-        <Card title="이어서 하기" accent={colors.primary}>
-          <Text style={styles.routineTitle}>{lastProgram.title}</Text>
-          <Button
-            label="이어서 하기"
-            onPress={() => router.push(`/workout/${lastProgram.id}`)}
-            style={styles.cardButton}
-          />
-        </Card>
+            <Button
+              label={`${formatDuration(seconds)} 운동 시작`}
+              variant="go"
+              onPress={() => router.push(`/workout/player?programId=${today.program.id}`)}
+            />
+          </>
+        ) : undefined
+      }
+    >
+      {today ? (
+        <ListRow
+          title="운동 방법 먼저 보기"
+          onPress={() => router.push(`/workout/${today.program.id}`)}
+        />
       ) : null}
-
-      {MENU.map((s) => (
-        <Pressable
-          key={s.id}
-          onPress={() => router.push({ pathname: '/(tabs)/workout', params: { section: s.id } })}
-          accessibilityRole="button"
-          accessibilityLabel={`${s.label}. ${s.desc}`}
-          style={({ pressed }) => [styles.bigButton, pressed && styles.pressed]}
-        >
-          <Text style={styles.bigLabel}>{s.label}</Text>
-          <Text style={styles.bigDesc}>{s.desc}</Text>
-        </Pressable>
-      ))}
-
-      {workout ? (
-        <Card title="설문으로 맞춘 추천" accent={colors.primary}>
-          <Text style={styles.routineTitle}>{workout.program.title}</Text>
-          <Text style={styles.routineMeta}>
-            {formatDuration(workout.totalSeconds)} · 운동 {workout.exercises.length}개
-          </Text>
-          <Text style={styles.routineDesc}>{workout.program.caution}</Text>
-          <Button
-            label="시작하기"
-            onPress={() => router.push(`/workout/${rec?.exerciseProgramId}`)}
-            style={styles.cardButton}
-          />
-        </Card>
+      <ListRow
+        title="다른 운동"
+        desc="재활, 기능성, 체대입시"
+        onPress={() => router.push('/(tabs)/workout')}
+      />
+      {jumpCm !== null ? (
+        <ListRow
+          title="제자리멀리뛰기"
+          value={`${jumpCm}cm`}
+          onPress={() => router.push('/workout/jump')}
+        />
       ) : null}
-
-      {lastLog || rec ? (
-        <View style={styles.statRow}>
-          <View style={styles.stat}>
-            <Text style={styles.statLabel}>현재 통증 점수</Text>
-            <Text style={styles.statValue}>{painScore !== null ? `${painScore}점` : '-'}</Text>
-            {painDelta !== null ? (
-              <Text style={[styles.statDelta, painDelta <= 0 ? styles.deltaGood : styles.deltaBad]}>
-                {painDelta === 0
-                  ? '지난 기록과 같아요'
-                  : painDelta < 0
-                    ? `지난 기록보다 ${Math.abs(painDelta)}점 감소`
-                    : `지난 기록보다 ${painDelta}점 증가`}
-              </Text>
-            ) : null}
-          </View>
-
-          <View style={styles.stat}>
-            <Text style={styles.statLabel}>이번 주 운동</Text>
-            <Text style={styles.statValue}>{weekCount}회</Text>
-            <Text style={styles.statDelta}>최근 7일 기준</Text>
-          </View>
-        </View>
+      {weekCount > 0 ? (
+        <ListRow
+          title="이번 주 운동"
+          value={`${weekCount}회`}
+          onPress={() => router.push('/(tabs)/logs')}
+        />
       ) : null}
 
       {rec?.nutrition ? (
-        <Card title="오늘의 영양 미션" accent={colors.secondary}>
+        <Card title="오늘의 영양 미션" style={styles.nutrition}>
           <MissionList missions={rec.nutrition.missions} />
           <Button
             label="영양 가이드 보기"
@@ -133,39 +143,29 @@ export default function HomeScreen() {
         </Card>
       ) : null}
 
-      <SafetyNotice tone="warning" text={DISCLAIMER_SHORT} />
+      <WebStorageNotice dismissible />
+      <Text style={styles.disclaimer}>{DISCLAIMER_SHORT}</Text>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  greeting: { ...typography.small, color: colors.textMuted, marginBottom: spacing.xs },
-  headline: { ...typography.heading, color: colors.text, marginBottom: spacing.xl },
-  bigButton: {
-    backgroundColor: colors.primary,
-    borderRadius: radius.lg,
-    padding: spacing.xl,
-    marginBottom: spacing.md,
+  reason: { ...typography.body, color: colors.onPrimaryMuted, marginBottom: spacing.xs },
+  title: { ...typography.display, color: colors.onPrimary },
+  subtitle: { ...typography.title, color: colors.onPrimary, marginTop: spacing.xs },
+  list: { marginTop: spacing.xl, marginBottom: spacing.xl },
+  item: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.matLine,
   },
-  pressed: { opacity: 0.85 },
-  bigLabel: { ...typography.heading, color: colors.onPrimary },
-  bigDesc: { ...typography.body, color: colors.onPrimary, marginTop: spacing.xs },
-  routineTitle: { ...typography.bodyStrong, color: colors.primary },
-  routineMeta: { ...typography.small, color: colors.textMuted, marginTop: spacing.xxs },
-  routineDesc: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm },
+  itemName: { ...typography.bodyStrong, color: colors.onPrimary, flexShrink: 1 },
+  itemVolume: { ...typography.body, color: colors.onPrimaryMuted },
+  more: { ...typography.small, color: colors.onPrimaryMuted, marginTop: spacing.sm },
+  nutrition: { marginTop: spacing.lg },
   cardButton: { marginTop: spacing.lg },
-  statRow: { flexDirection: 'row', gap: spacing.md, marginBottom: spacing.lg },
-  stat: {
-    flex: 1,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    padding: spacing.lg,
-  },
-  statLabel: { ...typography.small, color: colors.textMuted },
-  statValue: { ...typography.heading, color: colors.text, marginTop: spacing.xs },
-  statDelta: { ...typography.caption, color: colors.textMuted, marginTop: spacing.xs },
-  deltaGood: { color: colors.secondary },
-  deltaBad: { color: colors.warning },
+  disclaimer: { ...typography.small, color: colors.textMuted, marginTop: spacing.lg },
 });

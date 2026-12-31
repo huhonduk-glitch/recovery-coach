@@ -1,10 +1,11 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import {
   Button,
   Card,
+  describeVolume,
   ExerciseFigure,
   PainSlider,
   ProgressBar,
@@ -12,7 +13,11 @@ import {
   Screen,
 } from '@/components';
 import { getProgram } from '@/data/programs';
-import { adjustDuringWorkout, PAIN_PHASE1_THRESHOLD, PAIN_STOP_THRESHOLD } from '@/features/assessment/assessmentEngine';
+import {
+  adjustDuringWorkout,
+  PAIN_PHASE1_THRESHOLD,
+  PAIN_STOP_THRESHOLD,
+} from '@/features/assessment/assessmentEngine';
 import { assessmentStorage } from '@/features/assessment/assessmentStorage';
 import type { PainScore } from '@/features/assessment/assessmentTypes';
 import type { Exercise } from '@/features/exercise/exerciseTypes';
@@ -22,7 +27,7 @@ import type { RPE, WorkoutLog } from '@/features/logs/logTypes';
 import { useLibrary } from '@/features/library/useLibrary';
 import { scopeForCategory } from '@/features/assessment/safetyCheck';
 import { parsePain } from '@/features/progress/phase';
-import { colors, radius, spacing, typography } from '@/theme';
+import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '@/theme';
 import { COMMON_STOP_SIGNS } from '@/utils/safety';
 
 type Stage = 'before' | 'playing' | 'painCheck' | 'stopped' | 'finish';
@@ -126,6 +131,7 @@ export default function WorkoutPlayerScreen() {
         footer={
           <Button
             label="시작하기"
+            variant="go"
             onPress={() => {
               setStage('playing');
               setRunning(true);
@@ -198,7 +204,11 @@ export default function WorkoutPlayerScreen() {
         {verdict ? (
           <SafetyNotice
             tone={
-              verdict.action === 'stop' ? 'danger' : verdict.action === 'reduce' ? 'warning' : 'info'
+              verdict.action === 'stop'
+                ? 'danger'
+                : verdict.action === 'reduce'
+                  ? 'warning'
+                  : 'info'
             }
             title={verdict.message}
             items={verdict.action === 'reduce' ? verdict.hints : undefined}
@@ -288,15 +298,54 @@ export default function WorkoutPlayerScreen() {
   }
 
   const next = exercises[index + 1];
-  const volume = current.durationSeconds
-    ? `${current.durationSeconds}초${(current.sets ?? 1) > 1 ? ` x ${current.sets}세트` : ''}`
-    : `${current.reps ?? 0}회 x ${current.sets ?? 1}세트`;
 
   return (
     <Screen
       scroll
+      hero={
+        <>
+          <ProgressBar current={index + 1} total={exercises.length} onMat />
+          <Text style={styles.exerciseName} accessibilityRole="header">
+            {current.name}
+          </Text>
+          <Text style={styles.volume}>{describeVolume(current)}</Text>
+          {current.doseNote ? <Text style={styles.dose}>{current.doseNote}</Text> : null}
+          {current.restSeconds > 0 && (current.sets ?? 1) > 1 ? (
+            <Text style={styles.dose}>세트 사이 {current.restSeconds}초 쉬기</Text>
+          ) : null}
+
+          <View style={styles.timerRow}>
+            <Text style={styles.timer}>
+              {String(Math.floor(seconds / 60)).padStart(2, '0')}:
+              {String(seconds % 60).padStart(2, '0')}
+            </Text>
+            {target ? <Text style={styles.dose}>목표 {target}초</Text> : null}
+            <Pressable
+              onPress={() => setRunning((r) => !r)}
+              accessibilityRole="button"
+              style={styles.pause}
+            >
+              <Text style={styles.pauseText}>{running ? '일시정지' : '이어서'}</Text>
+            </Pressable>
+          </View>
+        </>
+      }
       footer={
         <View style={styles.footerCol}>
+          <Button
+            label={isLastExercise ? '마치기' : '다음 운동'}
+            variant="go"
+            onPress={() => {
+              setCompletedIds((ids) => [...ids, current.id]);
+              setSeconds(0);
+              if (isLastExercise) {
+                setRunning(false);
+                setStage('finish');
+              } else {
+                setIndex((i) => i + 1);
+              }
+            }}
+          />
           <View style={styles.footerRow}>
             <Button
               label="통증 체크"
@@ -308,56 +357,20 @@ export default function WorkoutPlayerScreen() {
               style={styles.flex}
             />
             <Button
-              label={isLastExercise ? '마치기' : '다음 운동'}
-              onPress={() => {
-                setCompletedIds((ids) => [...ids, current.id]);
-                setSeconds(0);
-                if (isLastExercise) {
-                  setRunning(false);
-                  setStage('finish');
-                } else {
-                  setIndex((i) => i + 1);
-                }
+              label="운동 중단하기"
+              variant="danger"
+              onPress={async () => {
+                setRunning(false);
+                await saveLog('other');
+                setStage('stopped');
               }}
               style={styles.flex}
             />
           </View>
-          <Button
-            label="운동 중단하기"
-            variant="danger"
-            onPress={async () => {
-              setRunning(false);
-              await saveLog('other');
-              setStage('stopped');
-            }}
-          />
         </View>
       }
     >
-      <ProgressBar current={index + 1} total={exercises.length} />
-
-      <Text style={styles.exerciseName}>{current.name}</Text>
-      <Text style={styles.volume}>{volume}</Text>
-      {current.doseNote ? <Text style={styles.dose}>{current.doseNote}</Text> : null}
-      {current.restSeconds > 0 && (current.sets ?? 1) > 1 ? (
-        <Text style={styles.dose}>세트 사이 {current.restSeconds}초 쉬기</Text>
-      ) : null}
-
       <ExerciseFigure exercise={current} compact />
-
-      <View style={styles.timerBox}>
-        <Text style={styles.timer}>
-          {String(Math.floor(seconds / 60)).padStart(2, '0')}:
-          {String(seconds % 60).padStart(2, '0')}
-        </Text>
-        {target ? <Text style={styles.timerTarget}>목표 {target}초</Text> : null}
-        <Button
-          label={running ? '일시정지' : '이어서'}
-          variant="outline"
-          onPress={() => setRunning((r) => !r)}
-          style={styles.timerButton}
-        />
-      </View>
 
       {easierMode ? (
         <SafetyNotice
@@ -403,21 +416,27 @@ const styles = StyleSheet.create({
   subtitle: { ...typography.body, color: colors.textMuted, marginBottom: spacing.xl },
   sectionTitle: { ...typography.title, color: colors.text, marginTop: spacing.lg },
   hint: { ...typography.small, color: colors.textMuted, marginBottom: spacing.md },
-  exerciseName: { ...typography.exerciseName, color: colors.text },
-  volume: { ...typography.title, color: colors.primary, marginBottom: spacing.lg },
-  dose: { ...typography.body, color: colors.textMuted, marginBottom: spacing.sm },
-  timerBox: {
+  exerciseName: { ...typography.exerciseName, color: colors.onPrimary },
+  volume: { ...typography.heading, color: colors.tape, marginBottom: spacing.xs },
+  dose: { ...typography.body, color: colors.onPrimaryMuted },
+  timerRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: radius.lg,
-    padding: spacing.xl,
-    marginBottom: spacing.lg,
+    flexWrap: 'wrap',
+    columnGap: spacing.md,
+    marginTop: spacing.lg,
   },
-  timer: { fontSize: 44, fontWeight: '700', color: colors.text },
-  timerTarget: { ...typography.small, color: colors.textMuted, marginTop: spacing.xs },
-  timerButton: { marginTop: spacing.lg, minWidth: 160 },
+  timer: { ...typography.measure, color: colors.onPrimary },
+  pause: {
+    minHeight: MIN_TOUCH_SIZE,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+    marginLeft: 'auto',
+    borderWidth: 1.5,
+    borderColor: colors.onPrimary,
+    borderRadius: radius.md,
+  },
+  pauseText: { ...typography.bodyStrong, color: colors.onPrimary },
   stepRow: { flexDirection: 'row', marginBottom: spacing.sm },
   stepNumber: {
     ...typography.bodyStrong,

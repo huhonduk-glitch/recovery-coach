@@ -3,7 +3,7 @@ import { Tabs } from 'expo-router';
 import { Platform, type ColorValue } from 'react-native';
 
 import { WEB_MAX_WIDTH } from '@/components/Screen';
-import { colors } from '@/theme';
+import { colors, typography } from '@/theme';
 
 type IconName = keyof typeof MaterialCommunityIcons.glyphMap;
 
@@ -22,12 +22,20 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.textMuted,
+        tabBarLabelStyle: { ...typography.smallStrong, fontSize: 12, lineHeight: 16 },
         tabBarStyle: {
           backgroundColor: colors.surface,
           borderTopColor: colors.border,
           // 웹에서 탭 바가 화면 끝까지 늘어나지 않도록 본문과 같은 폭으로 맞춘다
           ...Platform.select({
-            web: { maxWidth: WEB_MAX_WIDTH, width: '100%', alignSelf: 'center' },
+            web: {
+              height: 70,
+              paddingTop: 4,
+              paddingBottom: 6,
+              maxWidth: WEB_MAX_WIDTH,
+              width: '100%',
+              alignSelf: 'center',
+            },
             default: {},
           }),
         },

@@ -3,11 +3,7 @@ import { useState } from 'react';
 import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button, Card, EmptyState, SafetyNotice, Screen } from '@/components';
-import type {
-  BodyRegion,
-  Equipment,
-  ExerciseLevel,
-} from '@/features/assessment/assessmentTypes';
+import type { BodyRegion, Equipment, ExerciseLevel } from '@/features/assessment/assessmentTypes';
 import type { Exercise, ExerciseCategory, Phase } from '@/features/exercise/exerciseTypes';
 import {
   addExercise,
@@ -100,11 +96,7 @@ export default function ExerciseEditorScreen() {
       <Screen>
         <EmptyState
           title={hidden ? '감춰 둔 운동이에요' : '운동을 찾지 못했어요'}
-          description={
-            hidden
-              ? '다시 보이게 하면 편집할 수 있어요.'
-              : '목록에서 다시 골라 주세요.'
-          }
+          description={hidden ? '다시 보이게 하면 편집할 수 있어요.' : '목록에서 다시 골라 주세요.'}
           actionLabel={hidden ? '다시 보이게 하기' : '목록으로'}
           onAction={() => {
             if (hidden) void commitLibrary(restoreExercise(store, id));
@@ -229,8 +221,18 @@ function Editor({ initial, isNew }: { initial: Exercise; isNew: boolean }) {
           value={draft.bodyRegion}
           onChange={(v) => set('bodyRegion', v)}
         />
-        <Picker label="단계" options={PHASES} value={draft.phase} onChange={(v) => set('phase', v)} />
-        <Picker label="난이도" options={LEVELS} value={draft.level} onChange={(v) => set('level', v)} />
+        <Picker
+          label="단계"
+          options={PHASES}
+          value={draft.phase}
+          onChange={(v) => set('phase', v)}
+        />
+        <Picker
+          label="난이도"
+          options={LEVELS}
+          value={draft.level}
+          onChange={(v) => set('level', v)}
+        />
 
         <Text style={styles.fieldLabel}>필요한 도구 (여러 개 고를 수 있어요)</Text>
         <View style={styles.chipRow}>
@@ -267,7 +269,12 @@ function Editor({ initial, isNew }: { initial: Exercise; isNew: boolean }) {
             onChange={(v) => set('sets', v)}
             allowEmpty
           />
-          <NumberField label="횟수" value={draft.reps} onChange={(v) => set('reps', v)} allowEmpty />
+          <NumberField
+            label="횟수"
+            value={draft.reps}
+            onChange={(v) => set('reps', v)}
+            allowEmpty
+          />
         </View>
         <View style={styles.numberRow}>
           <NumberField
@@ -302,7 +309,7 @@ function Editor({ initial, isNew }: { initial: Exercise; isNew: boolean }) {
         />
       </Card>
 
-      <Card title="안전" accent={colors.danger}>
+      <Card title="안전">
         <ListField
           label="주의사항 (비울 수 없어요)"
           value={draft.precautions}
@@ -475,15 +482,7 @@ function Picker<T>({
   );
 }
 
-function Chip({
-  label,
-  active,
-  onPress,
-}: {
-  label: string;
-  active: boolean;
-  onPress: () => void;
-}) {
+function Chip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}

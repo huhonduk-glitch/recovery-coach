@@ -34,9 +34,7 @@ export default function NutritionResultScreen() {
       if (cancelled) return;
       setRec(r?.nutrition ?? null);
       setLoaded(true);
-      setStudent(
-        a ? isStudentMode({ userType: a.userType, ageGroup: a.ageGroup }) : false,
-      );
+      setStudent(a ? isStudentMode({ userType: a.userType, ageGroup: a.ageGroup }) : false);
     })();
     return () => {
       cancelled = true;
@@ -82,7 +80,7 @@ export default function NutritionResultScreen() {
         <SafetyNotice tone="warning" title="목표를 조정했어요" text={rec.cautionMessages[0]} />
       ) : null}
 
-      <Card title="오늘의 우선순위" accent={colors.secondary}>
+      <Card title="오늘의 우선순위">
         <MissionList
           missions={rec.missions}
           doneIds={doneIds}
@@ -135,7 +133,7 @@ export default function NutritionResultScreen() {
       ) : null}
 
       {/* 체중 기준 단백질 목표. 체중을 입력하지 않았으면 g 수는 계산하지 않는다 */}
-      <Card title="하루 단백질 목표" accent={colors.primary}>
+      <Card title="하루 단백질 목표">
         <Text style={styles.proteinPerKg}>
           체중 1kg 당 {formatG(rec.proteinTarget.perKgMin)}~{formatG(rec.proteinTarget.perKgMax)}g
         </Text>
@@ -151,8 +149,8 @@ export default function NutritionResultScreen() {
           </>
         ) : (
           <Text style={styles.item}>
-            설문에서 체중을 알려 주시면 하루 목표 g 까지 계산해 드려요. 지금은 위 손 기준으로만 챙겨도
-            충분합니다.
+            설문에서 체중을 알려 주시면 하루 목표 g 까지 계산해 드려요. 지금은 위 손 기준으로만
+            챙겨도 충분합니다.
           </Text>
         )}
 

@@ -317,10 +317,15 @@ function Editor({ initial, isNew }: { initial: Program; isNew: boolean }) {
           value={draft.category}
           onChange={(v) => set('category', v)}
         />
-        <Picker label="난이도" options={LEVELS} value={draft.level} onChange={(v) => set('level', v)} />
+        <Picker
+          label="난이도"
+          options={LEVELS}
+          value={draft.level}
+          onChange={(v) => set('level', v)}
+        />
       </Card>
 
-      <Card title="안전" accent={colors.danger}>
+      <Card title="안전">
         <Field
           label="중단 기준 (비울 수 없어요)"
           value={draft.stopRule}

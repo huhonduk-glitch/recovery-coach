@@ -8,6 +8,7 @@ import {
   parsePain,
   phaseCheckStorage,
   suggestPhase,
+  todayProgram,
 } from '@/features/progress/phase';
 
 const KNEE = PROGRAMS.filter((p) => p.category === 'kneeRecovery');
@@ -70,4 +71,33 @@ it('주소로 넘어온 이상한 통증 점수는 버린다', () => {
   expect(parsePain('0')).toBe(0);
   expect(parsePain('10')).toBe(10);
   for (const bad of [undefined, '', '11', '-1', '3.5', 'abc']) expect(parsePain(bad)).toBeNull();
+});
+
+describe('홈에 띄울 오늘 운동', () => {
+  const day = (programId: string, before = 0, after = 0) =>
+    ({ programId, beforePainScore: before, afterPainScore: after }) as WorkoutLog;
+  const pick = (logs: WorkoutLog[], checks = {}, rec: string | null = null) =>
+    todayProgram(PROGRAMS, logs, checks, rec)?.program.id;
+
+  it('처음 켜도 운동이 정해져 있다', () => {
+    expect(pick([])).toBe('functional_basic');
+    expect(pick([], {}, knee(1).id)).toBe(knee(1).id);
+  });
+
+  it('지난번 운동을 잇고, 웜업만 한 날과 없어진 운동은 건너뛴다', () => {
+    const warmup = PROGRAMS.find((p) => p.category === 'dynamicWarmup')!;
+    expect(pick([day('jump_phase1')], {}, knee(1).id)).toBe('jump_phase1');
+    expect(pick([day(warmup.id), day('gone'), day('jump_phase2')])).toBe('jump_phase2');
+  });
+
+  it('통과 기준을 채우면 다음 단계, 4단계 뒤에는 기능성 운동', () => {
+    expect(pick([day(knee(2).id)])).toBe(knee(2).id);
+    expect(pick([day(knee(2).id)], passed(2))).toBe(knee(3).id);
+    expect(pick([day(knee(4).id)], passed(4))).toBe('functional_basic');
+  });
+
+  it('지난번에 통증이 늘었으면 기준을 채웠어도 한 단계 내린다', () => {
+    expect(pick([day(knee(3).id, 1, 4)], passed(3))).toBe(knee(2).id);
+    expect(pick([day(knee(1).id, 1, 4)], passed(1))).toBe(knee(1).id);
+  });
 });

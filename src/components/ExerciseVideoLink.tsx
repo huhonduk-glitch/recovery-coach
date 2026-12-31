@@ -72,8 +72,7 @@ export function ExerciseVideoLink({ exercise }: { exercise: Exercise }) {
       ))}
 
       <Text style={styles.note}>
-        영상은 만든 분의 채널에서 재생됩니다. 앱의 글 설명과 자세가 다르면 글 설명을 따라
-        주세요.
+        영상은 만든 분의 채널에서 재생됩니다. 앱의 글 설명과 자세가 다르면 글 설명을 따라 주세요.
       </Text>
     </View>
   );

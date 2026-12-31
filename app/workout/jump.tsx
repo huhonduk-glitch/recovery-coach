@@ -27,7 +27,6 @@ const ABILITIES = [
 ] as const;
 
 const CHART_COUNT = 8;
-const CHART_HEIGHT = 90;
 
 /** 앱에서 고치거나 감춘 내용을 반영한 프로그램 */
 function current(programs: readonly Program[]): Program[] {
@@ -81,47 +80,60 @@ export default function JumpScreen() {
   const best = records.length > 0 ? Math.max(...records.map((r) => r.cm)) : null;
   const diff = latest && previous ? Math.round((latest.cm - previous.cm) * 10) / 10 : null;
 
-  const recent = records.slice(0, CHART_COUNT).reverse();
-  const min = Math.min(...recent.map((r) => r.cm));
-  const max = Math.max(...recent.map((r) => r.cm));
-  // 기록 차이가 작아 0부터 그리면 모두 같아 보인다. 가장 낮은 기록을 1/4 높이에 둔다.
-  const barHeight = (cm: number) =>
-    max === min ? CHART_HEIGHT / 2 : CHART_HEIGHT * (0.25 + 0.75 * ((cm - min) / (max - min)));
+  const recent = records.slice(0, CHART_COUNT);
+  // 10cm 단위로 넉넉히 잡아 가장 짧은 기록과 긴 기록이 모두 매트 안에 들어오게 한다
+  const from = Math.floor((Math.min(...recent.map((r) => r.cm)) - 5) / 10) * 10;
+  const to = Math.ceil((Math.max(...recent.map((r) => r.cm)) + 5) / 10) * 10;
+  const at = (cm: number) => `${((cm - from) / (to - from)) * 100}%` as const;
 
   return (
-    <Screen>
-      <Text style={styles.title} accessibilityRole="header">
-        제자리멀리뛰기
-      </Text>
-
-      <Card title="내 기록">
-        {latest ? (
-          <>
-            <Text style={styles.latest}>{latest.cm}cm</Text>
-            <Text style={styles.note}>
-              {diff === null
-                ? '다음에 다시 재면 변화를 보여 드려요.'
-                : diff === 0
-                  ? '지난 기록과 같아요'
-                  : `지난 기록보다 ${Math.abs(diff)}cm ${diff > 0 ? '늘었어요' : '줄었어요'}`}
-              {best !== null ? ` · 최고 ${best}cm` : ''}
-            </Text>
-          </>
-        ) : (
-          <Text style={styles.note}>지금 기록을 넣으면 훈련 뒤 변화를 볼 수 있어요.</Text>
-        )}
-
-        {recent.length > 1 ? (
-          <View style={styles.chart}>
-            {recent.map((r) => (
-              <View key={r.id} style={styles.barWrap}>
-                <Text style={styles.barValue}>{r.cm}</Text>
-                <View style={[styles.bar, { height: barHeight(r.cm) }]} />
+    <Screen
+      hero={
+        <>
+          <Text style={styles.title} accessibilityRole="header">
+            제자리멀리뛰기
+          </Text>
+          {latest ? (
+            <>
+              <Text style={styles.latest}>{latest.cm}cm</Text>
+              <Text style={styles.heroNote}>
+                {diff === null
+                  ? '다음에 다시 재면 변화를 보여 드려요'
+                  : diff === 0
+                    ? '지난 기록과 같아요'
+                    : `지난 기록보다 ${Math.abs(diff)}cm ${diff > 0 ? '늘었어요' : '줄었어요'}`}
+                {best !== null && best > latest.cm ? `. 최고 기록은 ${best}cm` : ''}
+              </Text>
+              <View
+                style={styles.lane}
+                accessibilityLabel={`최근 기록 ${recent.map((r) => `${r.cm}센티미터`).join(', ')}`}
+              >
+                {recent
+                  .slice()
+                  .reverse()
+                  .map((r) => (
+                    <View
+                      key={r.id}
+                      style={[
+                        styles.mark,
+                        { left: at(r.cm) },
+                        r.id === latest.id && styles.markLatest,
+                      ]}
+                    />
+                  ))}
               </View>
-            ))}
-          </View>
-        ) : null}
-
+              <View style={styles.laneEnds}>
+                <Text style={styles.heroNote}>{from}cm</Text>
+                <Text style={styles.heroNote}>{to}cm</Text>
+              </View>
+            </>
+          ) : (
+            <Text style={styles.heroNote}>지금 기록을 넣으면 훈련 뒤 변화를 볼 수 있어요</Text>
+          )}
+        </>
+      }
+    >
+      <Card title="오늘 기록 넣기">
         <View style={styles.inputRow}>
           <TextInput
             value={input}
@@ -203,13 +215,26 @@ export default function JumpScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { ...typography.heading, color: colors.text, marginBottom: spacing.lg },
-  latest: { ...typography.exerciseName, color: colors.primary },
+  title: { ...typography.heading, color: colors.onPrimary },
+  latest: { ...typography.measure, color: colors.onPrimary, marginTop: spacing.sm },
+  heroNote: { ...typography.body, color: colors.onPrimaryMuted },
   note: { ...typography.small, color: colors.textMuted, marginTop: spacing.xs },
-  chart: { flexDirection: 'row', alignItems: 'flex-end', gap: spacing.sm, marginTop: spacing.lg },
-  barWrap: { flex: 1, alignItems: 'center' },
-  barValue: { ...typography.caption, color: colors.textMuted, marginBottom: spacing.xxs },
-  bar: { width: '100%', borderRadius: radius.sm, backgroundColor: colors.primary },
+  lane: {
+    height: 44,
+    marginTop: spacing.xl,
+    borderBottomWidth: 2,
+    borderBottomColor: colors.matLine,
+  },
+  mark: {
+    position: 'absolute',
+    bottom: 0,
+    width: 3,
+    marginLeft: -1.5,
+    height: 24,
+    backgroundColor: colors.onPrimaryMuted,
+  },
+  markLatest: { height: 44, width: 5, marginLeft: -2.5, backgroundColor: colors.tape },
+  laneEnds: { flexDirection: 'row', justifyContent: 'space-between' },
   inputRow: {
     flexDirection: 'row',
     alignItems: 'center',

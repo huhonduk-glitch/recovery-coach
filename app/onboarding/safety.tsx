@@ -36,8 +36,7 @@ export default function SafetyConsentScreen() {
       >
         <Text style={styles.title}>이용 전 확인해 주세요</Text>
         <Text style={styles.subtitle}>
-          아래 내용을 끝까지 읽으신 뒤 동의해 주세요. 이 앱이 무엇을 하지 않는지가 특히
-          중요합니다.
+          아래 내용을 끝까지 읽으신 뒤 동의해 주세요. 이 앱이 무엇을 하지 않는지가 특히 중요합니다.
         </Text>
 
         {DISCLAIMER_FULL.map((line, index) => (

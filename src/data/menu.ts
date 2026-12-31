@@ -36,7 +36,12 @@ export const MENU: readonly MenuSection[] = [
       {
         label: '부위 고르기',
         items: [
-          { id: 'knee', label: '무릎', desc: '4단계 · 통과 기준 확인', category: 'kneeRecovery' },
+          {
+            id: 'knee',
+            label: '무릎',
+            desc: '4단계, 통과 기준을 채우며 올라가요',
+            category: 'kneeRecovery',
+          },
           { id: 'shoulder', label: '어깨', desc: '4단계', category: 'shoulderRecovery' },
           { id: 'ankle', label: '발목', desc: '4단계', category: 'ankleRecovery' },
           { id: 'back', label: '허리', desc: '4단계', category: 'backRecovery' },
@@ -67,7 +72,7 @@ export const MENU: readonly MenuSection[] = [
           {
             id: 'functional',
             label: '기본 움직임',
-            desc: '스쿼트 · 힌지 · 런지 · 밀기 · 당기기',
+            desc: '스쿼트, 힌지, 런지, 밀기, 당기기',
             category: 'functional',
           },
           { id: 'posture', label: '자세', desc: '굽은 등과 앞으로 나온 목', category: 'posture' },
@@ -80,7 +85,7 @@ export const MENU: readonly MenuSection[] = [
           {
             id: 'jump',
             label: '제자리멀리뛰기',
-            desc: '기록 · 시기별 훈련 · 약점 보강',
+            desc: '기록 재기, 시기별 훈련, 약점 보강',
             category: 'peExam',
           },
           { id: 'peExamOthers', label: '나머지 실기 종목', desc: '준비 중', category: null },

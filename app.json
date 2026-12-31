@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#F7F9F8"
+      "backgroundColor": "#0F5A49"
     },
     "ios": {
       "supportsTablet": true,
@@ -20,7 +20,7 @@
     "android": {
       "package": "com.recoverfit.coach",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F2EF",
+        "backgroundColor": "#0F5A49",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -34,10 +34,10 @@
       "name": "리커버핏 Coach",
       "shortName": "리커버핏",
       "lang": "ko",
-      "themeColor": "#2563EB",
-      "backgroundColor": "#F8FAFC",
+      "themeColor": "#0F5A49",
+      "backgroundColor": "#EDF1EE",
       "display": "standalone",
-      "description": "설문으로 몸 상태를 확인하고 회복 운동과 영양 가이드를 안내받는 앱"
+      "description": "재활부터 체대입시까지, 오늘 할 운동을 단계별로 안내하는 앱"
     },
     "plugins": [
       "expo-router"

@@ -66,3 +66,57 @@ export const phaseCheckStorage = {
     return next;
   },
 };
+
+export interface TodayProgram {
+  program: Program;
+  /** 왜 이 운동인지 한 문장 */
+  reason: string;
+}
+
+const FIRST_PROGRAM = 'functional_basic';
+
+/**
+ * 홈에 바로 띄울 오늘 운동 하나. 고르게 하지 않고 앱이 정한다.
+ *
+ * 지난번 운동을 잇되, 재활은 통과 기준을 채웠으면 다음 단계로 올리고
+ * 지난번에 통증이 늘었으면 한 단계 내린다. 웜업만 한 날은 건너뛴다.
+ * ⚠️ 제작자가 정한 규칙이며 검수 전이다.
+ */
+export function todayProgram(
+  programs: readonly Program[],
+  logs: readonly WorkoutLog[],
+  checks: PhaseChecks,
+  recommendedId: string | null = null,
+): TodayProgram | null {
+  const find = (id: string) => programs.find((p) => p.id === id);
+  const log = logs.find((l) => {
+    const p = find(l.programId);
+    return p !== undefined && p.category !== 'dynamicWarmup';
+  });
+  const last = log && find(log.programId);
+
+  if (log === undefined || last === undefined) {
+    const recommended = recommendedId ? find(recommendedId) : undefined;
+    if (recommended) return { program: recommended, reason: '설문 답에 맞춘 운동이에요' };
+    const first = find(FIRST_PROGRAM) ?? programs[0];
+    return first ? { program: first, reason: '처음이라면 이 운동부터' } : null;
+  }
+
+  const phase = last.phase;
+  if (phase !== null) {
+    const at = (n: number) => programs.find((p) => p.category === last.category && p.phase === n);
+    const worse =
+      log.beforePainScore !== null &&
+      log.afterPainScore !== null &&
+      log.afterPainScore > log.beforePainScore;
+
+    const easier = worse ? at(phase - 1) : undefined;
+    if (easier) return { program: easier, reason: '지난번에 통증이 늘어 한 단계 낮췄어요' };
+
+    if (!worse && isPassed(last, checks)) {
+      const next = at(phase + 1) ?? find(FIRST_PROGRAM);
+      if (next) return { program: next, reason: '통과 기준을 채워서 다음으로 넘어왔어요' };
+    }
+  }
+  return { program: last, reason: '지난번에 이어서' };
+}

@@ -32,9 +32,8 @@ export default function VideoExportScreen() {
         코드로 내보내기
       </Text>
       <Text style={styles.desc}>
-        앱에서 바꾼 동작 {changed}개의 영상 목록입니다. 아래 글을 복사해
-        src/data/exerciseVideos.ts 의 EXERCISE_VIDEOS 안에 붙여 넣으면 다음 빌드부터 기본값이
-        됩니다.
+        앱에서 바꾼 동작 {changed}개의 영상 목록입니다. 아래 글을 복사해 src/data/exerciseVideos.ts
+        의 EXERCISE_VIDEOS 안에 붙여 넣으면 다음 빌드부터 기본값이 됩니다.
       </Text>
 
       <SafetyNotice
@@ -56,9 +55,7 @@ export default function VideoExportScreen() {
           onPress={() => void copy()}
           style={styles.button}
         />
-        <Text style={styles.note}>
-          복사가 되지 않으면 위 글을 길게 눌러 직접 선택해 주세요.
-        </Text>
+        <Text style={styles.note}>복사가 되지 않으면 위 글을 길게 눌러 직접 선택해 주세요.</Text>
       </Card>
     </Screen>
   );
