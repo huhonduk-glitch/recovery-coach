@@ -199,6 +199,37 @@ export function formatSeconds(seconds: number): string {
   return seconds >= 120 && seconds % 60 === 0 ? `${seconds / 60}분` : `${seconds}초`;
 }
 
+export interface SetPosition {
+  index: number;
+  /** 지금 몇 번째 세트인지 (1부터) */
+  set: number;
+  /** 시작하기 전에 쉴 초. 0이면 바로 한다 */
+  rest: number;
+}
+
+/**
+ * 세트 하나를 마친 뒤 어디로 가는지. 끝까지 했으면 null.
+ *
+ * 마지막 세트 뒤에는 다음 운동으로 먼저 넘어가서, 쉬는 동안 다음 동작 설명을 볼 수 있게 한다.
+ * 유산소는 달리기와 쉬기를 시계가 넘기므로 세트로 나누지 않고, 앞뒤로 따로 쉬지도 않는다.
+ */
+export function afterSet(
+  exercises: readonly Exercise[],
+  index: number,
+  set: number,
+): SetPosition | null {
+  const current = exercises[index];
+  if (!current) return null;
+  const isCardio = current.category === 'cardio';
+  if (!isCardio && set < (current.sets ?? 1)) {
+    return { index, set: set + 1, rest: current.restSeconds };
+  }
+  const next = exercises[index + 1];
+  if (!next) return null;
+  const rest = isCardio || next.category === 'cardio' ? 0 : current.restSeconds;
+  return { index: index + 1, set: 1, rest };
+}
+
 export interface IntervalState {
   /** 지금 몇 번째인지 (1부터) */
   set: number;

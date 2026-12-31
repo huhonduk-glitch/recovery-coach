@@ -22,11 +22,13 @@ import { assessmentStorage } from '@/features/assessment/assessmentStorage';
 import type { PainScore } from '@/features/assessment/assessmentTypes';
 import type { Exercise } from '@/features/exercise/exerciseTypes';
 import {
+  afterSet,
   BLOCK_LABEL,
   blockOf,
   exercisesFor,
   formatSeconds,
   intervalAt,
+  type SetPosition,
 } from '@/features/exercise/workoutBuilder';
 import { logStorage } from '@/features/logs/logStorage';
 import type { RPE, WorkoutLog } from '@/features/logs/logTypes';
@@ -57,6 +59,9 @@ export default function WorkoutPlayerScreen() {
 
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [index, setIndex] = useState(0);
+  const [set, setSet] = useState(1);
+  /** 이번 세트 앞에 쉬는 초. seconds 가 이만큼 지나면 저절로 운동 시간이 된다 */
+  const [rest, setRest] = useState(0);
   const [stage, setStage] = useState<Stage>('before');
   const [beforePain, setBeforePain] = useState<PainScore | null>(() => parsePain(pain));
   const [afterPain, setAfterPain] = useState<PainScore | null>(null);
@@ -99,6 +104,26 @@ export default function WorkoutPlayerScreen() {
 
   const current = exercises[index];
   const isLastExercise = index === exercises.length - 1;
+  const resting = seconds < rest;
+
+  const goTo = (to: SetPosition | null) => {
+    setSeconds(0);
+    setRunning(to !== null);
+    if (to === null) {
+      setStage('finish');
+      return;
+    }
+    setIndex(to.index);
+    setSet(to.set);
+    setRest(to.rest);
+  };
+
+  const wasResting = useRef(false);
+  useEffect(() => {
+    // 다 쉬었을 때만 알린다. 직접 「그만 쉬고 시작」을 눌러도 짧게 울린다
+    if (wasResting.current && !resting) Vibration.vibrate(500);
+    wasResting.current = resting;
+  }, [resting]);
 
   const target = useMemo(() => current?.durationSeconds ?? null, [current]);
 
@@ -225,6 +250,7 @@ export default function WorkoutPlayerScreen() {
                 }
                 setCheckPain(null);
                 setStage('playing');
+                setRunning(true);
               }}
             />
           )
@@ -330,9 +356,21 @@ export default function WorkoutPlayerScreen() {
   }
 
   const next = exercises[index + 1];
+  const sets = interval ? 1 : (current.sets ?? 1);
+  const mainLabel = resting
+    ? `그만 쉬고 시작 (${clock(rest - seconds)})`
+    : set < sets
+      ? `${set}세트 완료`
+      : isLastExercise
+        ? '마치기'
+        : sets > 1
+          ? '마지막 세트 완료'
+          : '다음 운동';
 
   return (
+    // 운동이 바뀌면 새로 그려서 맨 위(이름과 시계)부터 보이게 한다
     <Screen
+      key={index}
       scroll
       hero={
         <>
@@ -349,6 +387,15 @@ export default function WorkoutPlayerScreen() {
             <Text style={styles.dose}>세트 사이 {formatSeconds(current.restSeconds)} 쉬기</Text>
           ) : null}
 
+          {resting || sets > 1 ? (
+            <Text style={styles.stage} accessibilityLiveRegion="polite">
+              {resting
+                ? set > 1
+                  ? `쉬는 시간. 다음은 ${set}세트`
+                  : '쉬는 시간. 다음 운동을 미리 보세요'
+                : `${set} / ${sets}세트`}
+            </Text>
+          ) : null}
           {interval ? (
             <Text style={styles.stage} accessibilityLiveRegion="polite">
               {interval.stage === 'done'
@@ -361,8 +408,10 @@ export default function WorkoutPlayerScreen() {
             </Text>
           ) : null}
           <View style={styles.timerRow}>
-            <Text style={styles.timer}>{clock(interval ? interval.left : seconds)}</Text>
-            {target && !interval ? (
+            <Text style={styles.timer}>
+              {clock(resting ? rest - seconds : interval ? interval.left : seconds - rest)}
+            </Text>
+            {target && !interval && !resting ? (
               <Text style={styles.dose}>목표 {formatSeconds(target)}</Text>
             ) : null}
             <Pressable
@@ -378,17 +427,20 @@ export default function WorkoutPlayerScreen() {
       footer={
         <View style={styles.footerCol}>
           <Button
-            label={isLastExercise ? '마치기' : '다음 운동'}
+            label={mainLabel}
             variant="go"
             onPress={() => {
-              setCompletedIds((ids) => [...ids, current.id]);
-              setSeconds(0);
-              if (isLastExercise) {
-                setRunning(false);
-                setStage('finish');
-              } else {
-                setIndex((i) => i + 1);
+              if (resting) {
+                // 「세트 완료」를 두 번 누르면 휴식이 통째로 사라지지 않게 1초는 막는다
+                if (seconds >= 1) {
+                  setSeconds(rest);
+                  setRunning(true);
+                }
+                return;
               }
+              const to = afterSet(exercises, index, set);
+              if (to?.index !== index) setCompletedIds((ids) => [...ids, current.id]);
+              goTo(to);
             }}
           />
           <View style={styles.footerRow}>
@@ -448,6 +500,12 @@ export default function WorkoutPlayerScreen() {
         label="쉬운 동작으로 바꾸기"
         variant="outline"
         onPress={() => setEasierMode(true)}
+        style={styles.easierButton}
+      />
+      <Button
+        label="이 운동 건너뛰기"
+        variant="outline"
+        onPress={() => goTo(next ? { index: index + 1, set: 1, rest: 0 } : null)}
         style={styles.easierButton}
       />
 
