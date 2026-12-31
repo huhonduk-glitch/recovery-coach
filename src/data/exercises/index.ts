@@ -5,6 +5,7 @@ import { overriddenExercise, withExerciseOverrides } from '../libraryOverrides';
 import { ANKLE_EXERCISES } from './ankle';
 import { BACK_EXERCISES } from './back';
 import { CARDIO_EXERCISES } from './cardio';
+import { COOLDOWN_EXERCISES } from './cooldown';
 import { DYNAMIC_WARMUP_EXERCISES } from './dynamicWarmup';
 import { FUNCTIONAL_EXERCISES } from './functional';
 import { JUMP_EXERCISES } from './jump';
@@ -27,6 +28,7 @@ export const EXERCISES: readonly Exercise[] = [
   ...JUMP_EXERCISES,
   ...RESISTANCE_EXERCISES,
   ...CARDIO_EXERCISES,
+  ...COOLDOWN_EXERCISES,
 ];
 
 const EXERCISE_MAP = new Map(EXERCISES.map((e) => [e.id, e]));

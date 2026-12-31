@@ -29,6 +29,7 @@ const CATEGORY_LABEL: Record<ExerciseCategory, string> = {
   peExam: '체대입시',
   resistance: '저항성',
   cardio: '유산소',
+  cooldown: '쿨다운',
 };
 
 type Tab = 'exercise' | 'program';

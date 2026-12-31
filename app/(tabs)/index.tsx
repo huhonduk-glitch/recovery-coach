@@ -17,7 +17,7 @@ import { assessmentStorage } from '@/features/assessment/assessmentStorage';
 import type { Recommendation } from '@/features/assessment/recommendation';
 import { loadRecommendation } from '@/features/assessment/recommendationService';
 import type { Exercise } from '@/features/exercise/exerciseTypes';
-import { exercisesFor, formatDuration } from '@/features/exercise/workoutBuilder';
+import { exercisesFor, formatDuration, groupByBlock } from '@/features/exercise/workoutBuilder';
 import { logStorage } from '@/features/logs/logStorage';
 import { phaseCheckStorage, todayProgram, type TodayProgram } from '@/features/progress/phase';
 import { jumpRecordStorage } from '@/features/records/jumpRecords';
@@ -71,7 +71,7 @@ export default function HomeScreen() {
   const { today, exercises, rec, weekCount, jumpCm } = data;
   const [head = '', tail] = today?.program.title.split(' · ') ?? [];
   const seconds = exercises.reduce((sum, e) => sum + e.estimatedSeconds, 0);
-  const rest = exercises.length - PREVIEW_COUNT;
+  const groups = today ? groupByBlock(today.program, exercises) : [];
 
   return (
     <Screen
@@ -85,15 +85,32 @@ export default function HomeScreen() {
             {tail ? <Text style={styles.subtitle}>{tail}</Text> : null}
 
             <View style={styles.list}>
-              {exercises.slice(0, PREVIEW_COUNT).map((e) => (
-                <View key={e.id} style={styles.item}>
-                  <Text style={styles.itemName} numberOfLines={1}>
-                    {e.name}
-                  </Text>
-                  <Text style={styles.itemVolume}>{describeVolume(e)}</Text>
-                </View>
-              ))}
-              {rest > 0 ? <Text style={styles.more}>그리고 {rest}개 더</Text> : null}
+              {groups.map((g) => {
+                const rest = g.exercises.length - PREVIEW_COUNT;
+                return (
+                  <View key={g.block}>
+                    <View style={styles.item}>
+                      <Text style={styles.itemName}>{g.label}</Text>
+                      <Text style={styles.itemVolume}>
+                        {g.exercises.length}개, {formatDuration(g.seconds)}
+                      </Text>
+                    </View>
+                    {g.block === 'main'
+                      ? g.exercises.slice(0, PREVIEW_COUNT).map((e) => (
+                          <View key={e.id} style={styles.subItem}>
+                            <Text style={styles.subName} numberOfLines={1}>
+                              {e.name}
+                            </Text>
+                            <Text style={styles.itemVolume}>{describeVolume(e)}</Text>
+                          </View>
+                        ))
+                      : null}
+                    {g.block === 'main' && rest > 0 ? (
+                      <Text style={styles.more}>그리고 {rest}개 더</Text>
+                    ) : null}
+                  </View>
+                );
+              })}
             </View>
 
             <Button
@@ -162,9 +179,22 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: colors.matLine,
   },
+  subItem: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing.md,
+    paddingTop: spacing.sm,
+    paddingLeft: spacing.lg,
+  },
+  subName: { ...typography.body, color: colors.onPrimary, flexShrink: 1 },
   itemName: { ...typography.bodyStrong, color: colors.onPrimary, flexShrink: 1 },
   itemVolume: { ...typography.body, color: colors.onPrimaryMuted },
-  more: { ...typography.small, color: colors.onPrimaryMuted, marginTop: spacing.sm },
+  more: {
+    ...typography.small,
+    color: colors.onPrimaryMuted,
+    marginVertical: spacing.sm,
+    paddingLeft: spacing.lg,
+  },
   nutrition: { marginTop: spacing.lg },
   cardButton: { marginTop: spacing.lg },
   disclaimer: { ...typography.small, color: colors.textMuted, marginTop: spacing.lg },

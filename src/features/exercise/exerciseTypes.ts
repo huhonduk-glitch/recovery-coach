@@ -11,7 +11,8 @@ export type ExerciseCategory =
   | 'neckUpperBackRecovery'
   | 'peExam'           // 체대입시 실기
   | 'resistance'       // 저항성
-  | 'cardio';          // 유산소
+  | 'cardio'           // 유산소
+  | 'cooldown';        // 쿨다운 스트레칭
 
 /**
  * 회복운동 4단계
@@ -84,6 +85,9 @@ export interface Program {
   durationMinutes: number;
   frequencyPerWeek: string;
   exerciseIds: string[];
+  /** exerciseIds 가운데 웜업 · 쿨다운인 것. 나머지는 본운동이다 */
+  warmupIds?: string[];
+  cooldownIds?: string[];
   /** 운동 id → 이 프로그램에서 하는 양 */
   doses?: Record<string, Dose>;
   /** 다음 단계로 넘어가는 기준 */

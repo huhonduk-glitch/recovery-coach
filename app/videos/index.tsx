@@ -21,6 +21,7 @@ const CATEGORY_LABEL: Record<Exercise['category'], string> = {
   peExam: '체대입시',
   resistance: '저항성',
   cardio: '유산소',
+  cooldown: '쿨다운',
 };
 
 type Filter = 'all' | 'hasVideo' | 'noVideo';

@@ -70,6 +70,53 @@ export function exercisesFor(program: Program, assessment: Assessment | null): E
     .filter((e): e is Exercise => e !== undefined);
 }
 
+export type Block = 'warmup' | 'main' | 'cooldown';
+export const BLOCK_LABEL: Record<Block, string> = {
+  warmup: '웜업',
+  main: '본운동',
+  cooldown: '쿨다운',
+};
+
+export function blockOf(program: Program, exerciseId: string): Block {
+  if (program.warmupIds?.includes(exerciseId)) return 'warmup';
+  if (program.cooldownIds?.includes(exerciseId)) return 'cooldown';
+  return 'main';
+}
+
+export interface BlockGroup {
+  block: Block;
+  label: string;
+  exercises: Exercise[];
+  seconds: number;
+}
+
+/** 웜업 · 본운동 · 쿨다운으로 묶는다. 빈 묶음은 뺀다. */
+export function groupByBlock(program: Program, exercises: readonly Exercise[]): BlockGroup[] {
+  return (['warmup', 'main', 'cooldown'] as const)
+    .map((block) => {
+      const list = exercises.filter((e) => blockOf(program, e.id) === block);
+      return {
+        block,
+        label: BLOCK_LABEL[block],
+        exercises: list,
+        seconds: list.reduce((s, e) => s + e.estimatedSeconds, 0),
+      };
+    })
+    .filter((g) => g.exercises.length > 0);
+}
+
+/** 시간 안에 드는 만큼 앞에서부터 담는다. min 개까지는 넘쳐도 담는다. */
+function takeWithin(list: Exercise[], seconds: number, min: number): Exercise[] {
+  const picked: Exercise[] = [];
+  let total = 0;
+  for (const e of list) {
+    if (picked.length >= min && total + e.estimatedSeconds > seconds) break;
+    picked.push(e);
+    total += e.estimatedSeconds;
+  }
+  return picked;
+}
+
 export interface BuiltWorkout {
   program: Program;
   exercises: Exercise[];
@@ -106,20 +153,27 @@ export function buildWorkout(
     notes.push('운동 경험에 맞춰 초급 동작 위주로 담았어요.');
   }
 
-  // 최소 개수 확보: 필터로 너무 많이 빠졌으면 장비 필터까지만 적용한 목록을 쓴다
-  const pool = byLevel.length >= MIN_EXERCISE_COUNT ? byLevel : byEquipment;
+  // 본운동이 너무 많이 빠졌으면 장비 필터까지만 적용한 목록을 쓴다
+  const isMain = (e: Exercise) => blockOf(program, e.id) === 'main';
+  const pool = byLevel.filter(isMain).length >= MIN_EXERCISE_COUNT ? byLevel : byEquipment;
 
-  // 3) 시간 예산
+  // 3) 시간 예산. 뒤에서부터 자르면 쿨다운이 사라지므로 웜업 · 쿨다운 몫을 먼저 떼어 둔다
   const budgetSeconds = assessment.availableTime * 60;
-  const picked: Exercise[] = [];
-  let total = 0;
-
-  for (const exercise of pool) {
-    const next = total + exercise.estimatedSeconds;
-    if (next > budgetSeconds && picked.length >= MIN_EXERCISE_COUNT) break;
-    picked.push(exercise);
-    total = next;
+  const sum = (list: Exercise[]) => list.reduce((s, e) => s + e.estimatedSeconds, 0);
+  let picked = pool;
+  if (sum(pool) > budgetSeconds) {
+    const inBlock = (b: Block) => pool.filter((e) => blockOf(program, e.id) === b);
+    const warmup = takeWithin(inBlock('warmup'), budgetSeconds * 0.2, 1);
+    // 마무리 호흡이 맨 뒤에 있으므로 뒤에서부터 담는다
+    const cooldown = takeWithin(inBlock('cooldown').reverse(), budgetSeconds * 0.15, 1).reverse();
+    const main = takeWithin(
+      inBlock('main'),
+      budgetSeconds - sum(warmup) - sum(cooldown),
+      MIN_EXERCISE_COUNT,
+    );
+    picked = [...warmup, ...main, ...cooldown];
   }
+  const total = sum(picked);
 
   if (picked.length < pool.length) {
     notes.push(`하루 ${assessment.availableTime}분에 맞춰 루틴을 줄였어요.`);

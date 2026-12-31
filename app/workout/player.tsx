@@ -21,7 +21,13 @@ import {
 import { assessmentStorage } from '@/features/assessment/assessmentStorage';
 import type { PainScore } from '@/features/assessment/assessmentTypes';
 import type { Exercise } from '@/features/exercise/exerciseTypes';
-import { exercisesFor, formatSeconds, intervalAt } from '@/features/exercise/workoutBuilder';
+import {
+  BLOCK_LABEL,
+  blockOf,
+  exercisesFor,
+  formatSeconds,
+  intervalAt,
+} from '@/features/exercise/workoutBuilder';
 import { logStorage } from '@/features/logs/logStorage';
 import type { RPE, WorkoutLog } from '@/features/logs/logTypes';
 import { useLibrary } from '@/features/library/useLibrary';
@@ -331,6 +337,9 @@ export default function WorkoutPlayerScreen() {
       hero={
         <>
           <ProgressBar current={index + 1} total={exercises.length} onMat />
+          {program.warmupIds?.length ? (
+            <Text style={styles.dose}>{BLOCK_LABEL[blockOf(program, current.id)]}</Text>
+          ) : null}
           <Text style={styles.exerciseName} accessibilityRole="header">
             {current.name}
           </Text>
