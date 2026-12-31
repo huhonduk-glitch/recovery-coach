@@ -28,6 +28,8 @@ const CATEGORY_LABEL = {
   ankleRecovery: '발목 회복운동',
   neckUpperBackRecovery: '목·등 상부 회복운동',
   peExam: '체대입시 실기',
+  resistance: '저항성 운동',
+  cardio: '유산소 운동',
 };
 
 /**

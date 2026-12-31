@@ -113,7 +113,7 @@ export default function HomeScreen() {
       ) : null}
       <ListRow
         title="다른 운동"
-        desc="재활, 기능성, 체대입시"
+        desc="재활, 근력, 달리기, 체대입시"
         onPress={() => router.push('/(tabs)/workout')}
       />
       {jumpCm !== null ? (

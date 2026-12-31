@@ -11,7 +11,7 @@ import {
 } from '@/components';
 import { getExercise } from '@/data/exercises';
 import { getProgram } from '@/data/programs';
-import { getProgramExercise } from '@/features/exercise/workoutBuilder';
+import { getProgramExercise , formatSeconds } from '@/features/exercise/workoutBuilder';
 import { useLibrary } from '@/features/library/useLibrary';
 import { colors, radius, spacing, typography } from '@/theme';
 import { COMMON_STOP_SIGNS } from '@/utils/safety';
@@ -45,8 +45,8 @@ export default function ExerciseDetailScreen() {
   const volume = [
     exercise.sets ? `${exercise.sets}세트` : null,
     exercise.reps ? `${exercise.reps}회` : null,
-    exercise.durationSeconds ? `${exercise.durationSeconds}초` : null,
-    exercise.restSeconds > 0 ? `휴식 ${exercise.restSeconds}초` : null,
+    exercise.durationSeconds ? formatSeconds(exercise.durationSeconds) : null,
+    exercise.restSeconds > 0 ? `휴식 ${formatSeconds(exercise.restSeconds)}` : null,
   ]
     .filter(Boolean)
     .join(' · ');

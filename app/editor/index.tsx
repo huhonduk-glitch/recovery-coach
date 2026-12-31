@@ -27,6 +27,8 @@ const CATEGORY_LABEL: Record<ExerciseCategory, string> = {
   ankleRecovery: '발목 회복',
   neckUpperBackRecovery: '목·등 회복',
   peExam: '체대입시',
+  resistance: '저항성',
+  cardio: '유산소',
 };
 
 type Tab = 'exercise' | 'program';

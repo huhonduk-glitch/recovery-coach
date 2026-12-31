@@ -2,6 +2,7 @@ import type { Program } from '@/features/exercise/exerciseTypes';
 
 import { JUMP_BOOST_PROGRAMS, JUMP_PHASE_PROGRAMS } from './jumpPrograms';
 import { overriddenProgram, withProgramOverrides } from './libraryOverrides';
+import { CARDIO_PROGRAMS, RESISTANCE_PROGRAMS } from './trainingPrograms';
 
 /**
  * 프로그램 템플릿.
@@ -453,6 +454,10 @@ export const PROGRAMS: readonly Program[] = [
     stopRule: COMMON_STOP_RULE,
     caution: '오래 앉아 있는 습관 자체를 줄이는 것이 가장 효과적입니다.',
   },
+
+  // ---------- 저항성 · 유산소 ----------
+  ...RESISTANCE_PROGRAMS,
+  ...CARDIO_PROGRAMS,
 
   // ---------- 체대입시 ----------
   ...JUMP_PHASE_PROGRAMS,

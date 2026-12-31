@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, Vibration, View } from 'react-native';
 
 import {
   Button,
@@ -21,7 +21,7 @@ import {
 import { assessmentStorage } from '@/features/assessment/assessmentStorage';
 import type { PainScore } from '@/features/assessment/assessmentTypes';
 import type { Exercise } from '@/features/exercise/exerciseTypes';
-import { exercisesFor } from '@/features/exercise/workoutBuilder';
+import { exercisesFor, formatSeconds, intervalAt } from '@/features/exercise/workoutBuilder';
 import { logStorage } from '@/features/logs/logStorage';
 import type { RPE, WorkoutLog } from '@/features/logs/logTypes';
 import { useLibrary } from '@/features/library/useLibrary';
@@ -31,6 +31,9 @@ import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '@/theme';
 import { COMMON_STOP_SIGNS } from '@/utils/safety';
 
 type Stage = 'before' | 'playing' | 'painCheck' | 'stopped' | 'finish';
+
+const clock = (s: number) =>
+  `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
 const RPE_VALUES: RPE[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -77,7 +80,14 @@ export default function WorkoutPlayerScreen() {
 
   useEffect(() => {
     if (!running) return;
-    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    // 화면이 꺼지면 setInterval 이 늦어지므로 실제 시계로 지난 초를 센다
+    let last = Date.now();
+    const id = setInterval(() => {
+      const passed = Math.floor((Date.now() - last) / 1000);
+      if (passed <= 0) return;
+      last += passed * 1000;
+      setSeconds((s) => s + passed);
+    }, 250);
     return () => clearInterval(id);
   }, [running]);
 
@@ -85,6 +95,22 @@ export default function WorkoutPlayerScreen() {
   const isLastExercise = index === exercises.length - 1;
 
   const target = useMemo(() => current?.durationSeconds ?? null, [current]);
+
+  // 유산소는 달리는 중에 화면을 누를 수 없으므로 달리기와 쉬기를 앱이 넘겨 준다
+  const interval =
+    current?.category === 'cardio' && target !== null
+      ? intervalAt(seconds, current.sets ?? 1, target, current.restSeconds)
+      : null;
+  const intervalKey = interval ? `${index}-${interval.set}-${interval.stage}` : null;
+  const lastIntervalKey = useRef<string | null>(null);
+  useEffect(() => {
+    const before = lastIntervalKey.current;
+    lastIntervalKey.current = intervalKey;
+    // 같은 운동 안에서 구간이 바뀔 때만. 아이폰 웹은 진동을 지원하지 않아 화면 색 글씨로만 알린다
+    if (before && intervalKey && before.split('-')[0] === intervalKey.split('-')[0]) {
+      if (before !== intervalKey) Vibration.vibrate(500);
+    }
+  }, [intervalKey]);
 
   const saveLog = useCallback(
     async (abortReason: WorkoutLog['abortReason']) => {
@@ -311,15 +337,25 @@ export default function WorkoutPlayerScreen() {
           <Text style={styles.volume}>{describeVolume(current)}</Text>
           {current.doseNote ? <Text style={styles.dose}>{current.doseNote}</Text> : null}
           {current.restSeconds > 0 && (current.sets ?? 1) > 1 ? (
-            <Text style={styles.dose}>세트 사이 {current.restSeconds}초 쉬기</Text>
+            <Text style={styles.dose}>세트 사이 {formatSeconds(current.restSeconds)} 쉬기</Text>
           ) : null}
 
-          <View style={styles.timerRow}>
-            <Text style={styles.timer}>
-              {String(Math.floor(seconds / 60)).padStart(2, '0')}:
-              {String(seconds % 60).padStart(2, '0')}
+          {interval ? (
+            <Text style={styles.stage} accessibilityLiveRegion="polite">
+              {interval.stage === 'done'
+                ? '끝났어요. 다음으로 넘어가세요'
+                : interval.stage === 'rest'
+                  ? '천천히 걸으며 쉬기'
+                  : (current.sets ?? 1) > 1
+                    ? `${interval.set}번째 달리기`
+                    : '남은 시간'}
             </Text>
-            {target ? <Text style={styles.dose}>목표 {target}초</Text> : null}
+          ) : null}
+          <View style={styles.timerRow}>
+            <Text style={styles.timer}>{clock(interval ? interval.left : seconds)}</Text>
+            {target && !interval ? (
+              <Text style={styles.dose}>목표 {formatSeconds(target)}</Text>
+            ) : null}
             <Pressable
               onPress={() => setRunning((r) => !r)}
               accessibilityRole="button"
@@ -419,6 +455,7 @@ const styles = StyleSheet.create({
   exerciseName: { ...typography.exerciseName, color: colors.onPrimary },
   volume: { ...typography.heading, color: colors.tape, marginBottom: spacing.xs },
   dose: { ...typography.body, color: colors.onPrimaryMuted },
+  stage: { ...typography.title, color: colors.onPrimary, marginTop: spacing.lg },
   timerRow: {
     flexDirection: 'row',
     alignItems: 'center',

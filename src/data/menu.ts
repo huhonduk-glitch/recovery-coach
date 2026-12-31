@@ -59,12 +59,24 @@ export const MENU: readonly MenuSection[] = [
       {
         label: '저항성',
         items: [
-          { id: 'resistance', label: '근력 · 근비대 · 근지구력', desc: '준비 중', category: null },
+          {
+            id: 'resistance',
+            label: '근력과 근육',
+            desc: '처음 시작, 근력, 근비대, 근지구력',
+            category: 'resistance',
+          },
         ],
       },
       {
         label: '유산소',
-        items: [{ id: 'cardio', label: '기초 지구력 · 인터벌', desc: '준비 중', category: null }],
+        items: [
+          {
+            id: 'cardio',
+            label: '달리기',
+            desc: '걷기와 번갈아, 기초 지구력, 인터벌',
+            category: 'cardio',
+          },
+        ],
       },
       {
         label: '기능성',
