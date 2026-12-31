@@ -1,9 +1,9 @@
 /**
  * 라우트 접근 판정.
  *
- * 진입 분기만으로는 부족하다. 딥링크나 주소 직접 입력으로 중간 화면에 바로
- * 들어올 수 있기 때문에, 화면이 바뀔 때마다 검사한다.
- * (docs/SAFETY_POLICY.md §2 — 게이트 우회 금지)
+ * 둘러보기는 자유롭게 열어 두고, 운동을 시작하는 순간에만 확인한다.
+ * 딥링크나 주소 직접 입력으로 바로 들어올 수 있으므로 화면이 바뀔 때마다 검사한다.
+ * (docs/SAFETY_POLICY.md §2, §24 — 게이트 우회 금지)
  */
 
 export interface GateState {
@@ -14,22 +14,30 @@ export interface GateState {
   hasAssessment: boolean;
   /** 위험 신호로 차단된 상태인지 */
   blocked: boolean;
+  /** 시작하려는 운동에 필요한 안전 확인이 유효한지 */
+  checkValid: boolean;
 }
 
 export type GateRoute =
-  | '/onboarding'
   | '/onboarding/safety'
   | '/onboarding/privacy'
-  | '/assessment'
+  | '/safety-check'
   | '/assessment/blocked'
   | '/(tabs)';
 
-/** 지금 상태에서 있어야 할 화면 */
-export function resolveGateRoute(state: GateState): GateRoute {
-  if (!state.consentValid) return '/onboarding';
-  if (!state.privacyValid) return '/onboarding/privacy';
-  if (!state.hasAssessment) return '/assessment';
+function isPlayer(segments: readonly string[]): boolean {
+  return segments[0] === 'workout' && segments[1] === 'player';
+}
+
+/** 지금 화면에 머물 수 없을 때 가야 할 화면 */
+export function resolveGateRoute(state: GateState, segments: readonly string[] = []): GateRoute {
   if (state.blocked) return '/assessment/blocked';
+  if (segments[0] === 'assessment') {
+    // 설문은 건강 정보를 저장하므로 동의가 먼저다
+    if (!state.consentValid) return '/onboarding/safety';
+    if (!state.privacyValid) return '/onboarding/privacy';
+  }
+  if (isPlayer(segments)) return '/safety-check';
   return '/(tabs)';
 }
 
@@ -45,18 +53,19 @@ export function isRouteAllowed(state: GateState, segments: readonly string[]): b
   // 진입 분기 화면은 스스로 이동하므로 통과시킨다
   if (group === undefined) return true;
 
-  // 안전 안내와 개인정보 동의를 마치기 전에는 온보딩 밖으로 나갈 수 없다
-  if (!state.consentValid || !state.privacyValid) return group === 'onboarding';
-
   // 차단 상태에서는 상담 안내와 설문 재시도만 허용한다.
   // 대체 루틴으로 빠져나가는 경로를 만들지 않는다.
   if (state.blocked) {
-    return (group === 'assessment' && (screen === 'blocked' || screen === undefined));
+    return group === 'assessment' && (screen === 'blocked' || screen === undefined);
   }
 
-  // 설문 전에는 결과·탭·운동 화면에 갈 수 없다
-  if (!state.hasAssessment) {
-    return group === 'assessment' || group === 'onboarding';
+  if (group === 'assessment' && screen !== 'blocked') {
+    if (!state.consentValid || !state.privacyValid) return false;
+    return screen !== 'result' || state.hasAssessment;
+  }
+
+  if (isPlayer(segments)) {
+    return state.consentValid && state.privacyValid && state.checkValid;
   }
 
   return true;

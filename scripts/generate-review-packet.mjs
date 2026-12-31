@@ -24,6 +24,7 @@ const CATEGORY_LABEL = {
   kneeRecovery: '무릎 회복운동',
   ankleRecovery: '발목 회복운동',
   neckUpperBackRecovery: '목·등 상부 회복운동',
+  peExam: '체대입시 실기',
 };
 
 const EQUIP_LABEL = {

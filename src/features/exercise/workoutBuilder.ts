@@ -1,7 +1,9 @@
 import { getExercise } from '@/data/exercises';
 import { getProgram } from '@/data/programs';
 
+import { decideExerciseLevel } from '../assessment/assessmentEngine';
 import type { Assessment, Equipment } from '../assessment/assessmentTypes';
+import { estimateSeconds } from '../library/exerciseLibrary';
 
 import type { Exercise, Program } from './exerciseTypes';
 
@@ -37,6 +39,34 @@ export function canDoWithEquipment(
   return required.some((e) => userEquipment.includes(e));
 }
 
+/** 프로그램이 정한 양을 얹은 운동. 이 프로그램에서 쓰는 실제 세트·횟수다. */
+export function getProgramExercise(program: Program, id: string): Exercise | undefined {
+  const exercise = getExercise(id);
+  const dose = program.doses?.[id];
+  if (exercise === undefined || dose === undefined) return exercise;
+
+  const { note, ...amount } = dose;
+  const dosed: Exercise = { ...exercise, ...amount };
+  if (note !== undefined) dosed.doseNote = note;
+  return { ...dosed, estimatedSeconds: estimateSeconds(dosed) };
+}
+
+/**
+ * 화면에 보여 줄 운동 목록.
+ *
+ * 설문을 했으면 장비·수준·시간에 맞춰 줄인다. 체대입시는 직접 고른 훈련이고
+ * 순서와 양이 짜여 있으므로 줄이지 않는다.
+ */
+export function exercisesFor(program: Program, assessment: Assessment | null): Exercise[] {
+  if (assessment !== null && program.category !== 'peExam') {
+    const built = buildWorkout(program.id, assessment, decideExerciseLevel(assessment));
+    if (built) return built.exercises;
+  }
+  return program.exerciseIds
+    .map((id) => getProgramExercise(program, id))
+    .filter((e): e is Exercise => e !== undefined);
+}
+
 export interface BuiltWorkout {
   program: Program;
   exercises: Exercise[];
@@ -57,7 +87,7 @@ export function buildWorkout(
   const notes: string[] = [];
   // 앱에서 고친 내용이 루틴 조립에도 반영되도록 조회 함수를 쓴다
   const all = program.exerciseIds
-    .map((id) => getExercise(id))
+    .map((id) => getProgramExercise(program, id))
     .filter((e): e is Exercise => e !== undefined);
 
   // 1) 장비 필터

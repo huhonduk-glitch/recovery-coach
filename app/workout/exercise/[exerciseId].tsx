@@ -10,6 +10,8 @@ import {
   Screen,
 } from '@/components';
 import { getExercise } from '@/data/exercises';
+import { getProgram } from '@/data/programs';
+import { getProgramExercise } from '@/features/exercise/workoutBuilder';
 import { useLibrary } from '@/features/library/useLibrary';
 import { colors, radius, spacing, typography } from '@/theme';
 import { COMMON_STOP_SIGNS } from '@/utils/safety';
@@ -20,8 +22,16 @@ const LEVEL_LABEL = { beginner: '초급', intermediate: '중급', advanced: '상
 export default function ExerciseDetailScreen() {
   // 앱에서 고친 운동·프로그램이 바뀌면 이 화면도 다시 그린다
   useLibrary();
-  const { exerciseId } = useLocalSearchParams<{ exerciseId: string }>();
-  const exercise = exerciseId ? getExercise(exerciseId) : undefined;
+  const { exerciseId, programId } = useLocalSearchParams<{
+    exerciseId: string;
+    programId?: string;
+  }>();
+  const program = programId ? getProgram(programId) : undefined;
+  const exercise = !exerciseId
+    ? undefined
+    : program
+      ? getProgramExercise(program, exerciseId)
+      : getExercise(exerciseId);
 
   if (!exercise) {
     return (
@@ -52,6 +62,7 @@ export default function ExerciseDetailScreen() {
         <Text style={styles.tag}>{volume}</Text>
       </View>
 
+      {exercise.doseNote ? <Text style={styles.purpose}>{exercise.doseNote}</Text> : null}
       <Text style={styles.purpose}>{exercise.purpose}</Text>
 
       <ExerciseVideoLink exercise={exercise} />

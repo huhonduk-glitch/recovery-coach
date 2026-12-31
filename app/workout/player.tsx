@@ -11,16 +11,17 @@ import {
   SafetyNotice,
   Screen,
 } from '@/components';
-import { getExercises } from '@/data/exercises';
 import { getProgram } from '@/data/programs';
-import { adjustDuringWorkout, decideExerciseLevel } from '@/features/assessment/assessmentEngine';
+import { adjustDuringWorkout, PAIN_PHASE1_THRESHOLD, PAIN_STOP_THRESHOLD } from '@/features/assessment/assessmentEngine';
 import { assessmentStorage } from '@/features/assessment/assessmentStorage';
 import type { PainScore } from '@/features/assessment/assessmentTypes';
 import type { Exercise } from '@/features/exercise/exerciseTypes';
-import { buildWorkout } from '@/features/exercise/workoutBuilder';
+import { exercisesFor } from '@/features/exercise/workoutBuilder';
 import { logStorage } from '@/features/logs/logStorage';
 import type { RPE, WorkoutLog } from '@/features/logs/logTypes';
 import { useLibrary } from '@/features/library/useLibrary';
+import { scopeForCategory } from '@/features/assessment/safetyCheck';
+import { parsePain } from '@/features/progress/phase';
 import { colors, radius, spacing, typography } from '@/theme';
 import { COMMON_STOP_SIGNS } from '@/utils/safety';
 
@@ -37,13 +38,13 @@ const RPE_VALUES: RPE[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 export default function WorkoutPlayerScreen() {
   // 앱에서 고친 운동·프로그램이 바뀌면 이 화면도 다시 그린다
   useLibrary();
-  const { programId } = useLocalSearchParams<{ programId: string }>();
+  const { programId, pain } = useLocalSearchParams<{ programId: string; pain?: string }>();
   const program = programId ? getProgram(programId) : undefined;
 
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [index, setIndex] = useState(0);
   const [stage, setStage] = useState<Stage>('before');
-  const [beforePain, setBeforePain] = useState<PainScore | null>(null);
+  const [beforePain, setBeforePain] = useState<PainScore | null>(() => parsePain(pain));
   const [afterPain, setAfterPain] = useState<PainScore | null>(null);
   const [checkPain, setCheckPain] = useState<PainScore | null>(null);
   const [rpe, setRpe] = useState<RPE | null>(null);
@@ -62,15 +63,7 @@ export default function WorkoutPlayerScreen() {
       if (!program) return;
       const assessment = await assessmentStorage.get();
       if (cancelled) return;
-
-      if (assessment) {
-        const built = buildWorkout(program.id, assessment, decideExerciseLevel(assessment));
-        if (built) {
-          setExercises(built.exercises);
-          return;
-        }
-      }
-      setExercises(getExercises(program.exerciseIds));
+      setExercises(exercisesFor(program, assessment));
     })();
     return () => {
       cancelled = true;
@@ -121,6 +114,13 @@ export default function WorkoutPlayerScreen() {
 
   // ---------- 운동 전 ----------
   if (stage === 'before') {
+    const tooPainful = beforePain !== null && beforePain >= PAIN_STOP_THRESHOLD;
+    const painfulForTraining =
+      !tooPainful &&
+      beforePain !== null &&
+      beforePain >= PAIN_PHASE1_THRESHOLD &&
+      scopeForCategory(program.category) === 'training';
+
     return (
       <Screen
         footer={
@@ -130,7 +130,7 @@ export default function WorkoutPlayerScreen() {
               setStage('playing');
               setRunning(true);
             }}
-            disabled={beforePain === null}
+            disabled={beforePain === null || tooPainful}
           />
         }
       >
@@ -138,6 +138,21 @@ export default function WorkoutPlayerScreen() {
         <Text style={styles.subtitle}>시작하기 전에 지금 상태를 알려 주세요.</Text>
 
         <PainSlider value={beforePain} onChange={setBeforePain} />
+
+        {tooPainful ? (
+          <SafetyNotice
+            tone="danger"
+            title="오늘은 시작하지 않는 게 좋겠어요"
+            text="통증이 7점 이상이면 운동을 안내하지 않아요. 정형외과·재활의학과 진료나 물리치료사·건강운동관리사 상담을 먼저 받아 주세요."
+          />
+        ) : null}
+        {painfulForTraining ? (
+          <SafetyNotice
+            tone="warning"
+            title="트레이닝보다 회복이 먼저예요"
+            text="오늘은 운동 탭의 재활에서 아픈 부위를 골라 가볍게 시작하는 것을 권합니다."
+          />
+        ) : null}
 
         <SafetyNotice tone="danger" title="이럴 때는 멈추세요" items={[...COMMON_STOP_SIGNS]} />
       </Screen>
@@ -274,7 +289,7 @@ export default function WorkoutPlayerScreen() {
 
   const next = exercises[index + 1];
   const volume = current.durationSeconds
-    ? `${current.durationSeconds}초`
+    ? `${current.durationSeconds}초${(current.sets ?? 1) > 1 ? ` x ${current.sets}세트` : ''}`
     : `${current.reps ?? 0}회 x ${current.sets ?? 1}세트`;
 
   return (
@@ -323,6 +338,10 @@ export default function WorkoutPlayerScreen() {
 
       <Text style={styles.exerciseName}>{current.name}</Text>
       <Text style={styles.volume}>{volume}</Text>
+      {current.doseNote ? <Text style={styles.dose}>{current.doseNote}</Text> : null}
+      {current.restSeconds > 0 && (current.sets ?? 1) > 1 ? (
+        <Text style={styles.dose}>세트 사이 {current.restSeconds}초 쉬기</Text>
+      ) : null}
 
       <ExerciseFigure exercise={current} compact />
 
@@ -386,6 +405,7 @@ const styles = StyleSheet.create({
   hint: { ...typography.small, color: colors.textMuted, marginBottom: spacing.md },
   exerciseName: { ...typography.exerciseName, color: colors.text },
   volume: { ...typography.title, color: colors.primary, marginBottom: spacing.lg },
+  dose: { ...typography.body, color: colors.textMuted, marginBottom: spacing.sm },
   timerBox: {
     alignItems: 'center',
     backgroundColor: colors.surface,

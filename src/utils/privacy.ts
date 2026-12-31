@@ -7,7 +7,7 @@
  * ⚠️ 이 문구는 법률 검토를 받지 않았다. 스토어 출시 전 검토가 필요하다.
  *    (docs/SAFETY_POLICY.md §9.3)
  */
-export const PRIVACY_VERSION = 1;
+export const PRIVACY_VERSION = 2;
 
 export interface PrivacyItem {
   title: string;
@@ -23,7 +23,8 @@ export const PRIVACY_NOTICE: readonly PrivacyItem[] = [
       '운동 경험, 가능한 시간과 도구',
       '식습관과 알레르기',
       '체중 (선택 입력 — 넣지 않으셔도 됩니다)',
-      '운동 기록과 통증 변화',
+      '위험 신호 확인에 대한 답',
+      '운동 기록과 통증 변화, 단계 통과 체크, 실기 기록',
     ],
   },
   {

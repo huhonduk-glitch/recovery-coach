@@ -5,6 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import {
   Button,
   Card,
+  EmptyState,
   LoadingScreen,
   MissionList,
   NutritionCard,
@@ -22,6 +23,7 @@ import { colors, radius, spacing, typography } from '@/theme';
 /** 영양 추천 결과 */
 export default function NutritionResultScreen() {
   const [rec, setRec] = useState<NutritionRecommendation | null>(null);
+  const [loaded, setLoaded] = useState(false);
   const [student, setStudent] = useState(false);
   const [doneIds, setDoneIds] = useState<string[]>([]);
 
@@ -31,6 +33,7 @@ export default function NutritionResultScreen() {
       const [r, a] = await Promise.all([loadRecommendation(), assessmentStorage.get()]);
       if (cancelled) return;
       setRec(r?.nutrition ?? null);
+      setLoaded(true);
       setStudent(
         a ? isStudentMode({ userType: a.userType, ageGroup: a.ageGroup }) : false,
       );
@@ -39,6 +42,20 @@ export default function NutritionResultScreen() {
       cancelled = true;
     };
   }, []);
+
+  if (loaded && rec === null) {
+    return (
+      <Screen footer={<Button label="닫기" variant="outline" onPress={() => router.back()} />}>
+        <Text style={styles.title}>내 영양 가이드</Text>
+        <EmptyState
+          title="식습관을 알려 주시면 맞춰 드려요"
+          description="설문에 답하면 내 목표에 맞는 가이드가 만들어져요. 영양 탭의 목표별 가이드는 설문 없이도 볼 수 있어요."
+          actionLabel="맞춤 설문 하기"
+          onAction={() => router.push('/assessment')}
+        />
+      </Screen>
+    );
+  }
 
   if (rec === null) {
     return <LoadingScreen message="영양 가이드를 준비하고 있어요" />;

@@ -88,9 +88,10 @@ export default function SettingsTabScreen() {
         ) : null}
       </Card>
 
-      <Card title="설문">
+      <Card title="나에게 맞춘 추천 받기">
         <Text style={styles.desc}>
-          몸 상태나 목표가 바뀌었다면 설문을 다시 진행해 주세요. 추천 루틴이 새로 만들어집니다.
+          설문에 답하면 몸 상태와 식습관에 맞춘 루틴과 영양 가이드를 만들어 드려요. 하지 않아도
+          모든 운동을 이용할 수 있어요.
         </Text>
         {quickAnswered ? (
           <Text style={styles.note}>
@@ -99,7 +100,7 @@ export default function SettingsTabScreen() {
           </Text>
         ) : null}
         <Button
-          label={quickAnswered ? '자세히 설문하기' : '설문 다시 하기'}
+          label={assessment === null ? '설문 하기' : quickAnswered ? '자세히 설문하기' : '설문 다시 하기'}
           onPress={() => router.push('/assessment')}
           style={styles.button}
         />
@@ -135,6 +136,12 @@ export default function SettingsTabScreen() {
       </Card>
 
       <Card title="안전 안내">
+        <Button
+          label="앱 소개 보기"
+          variant="outline"
+          onPress={() => router.push('/onboarding')}
+          style={styles.introButton}
+        />
         <Button
           label={showDisclaimer ? '접기' : '안전 안내 다시 보기'}
           variant="outline"
@@ -194,6 +201,7 @@ const styles = StyleSheet.create({
   note: { ...typography.small, color: colors.secondary, marginTop: spacing.sm },
   desc: { ...typography.body, color: colors.textMuted },
   button: { marginTop: spacing.lg },
+  introButton: { marginBottom: spacing.sm },
   disclaimerList: { marginTop: spacing.lg, gap: spacing.sm },
   disclaimerItem: { ...typography.small, color: colors.textMuted },
 });

@@ -6,6 +6,7 @@ import { ANKLE_EXERCISES } from './ankle';
 import { BACK_EXERCISES } from './back';
 import { DYNAMIC_WARMUP_EXERCISES } from './dynamicWarmup';
 import { FUNCTIONAL_EXERCISES } from './functional';
+import { JUMP_EXERCISES } from './jump';
 import { KNEE_EXERCISES } from './knee';
 import { NECK_UPPER_BACK_EXERCISES } from './neckUpperBack';
 import { POSTURE_EXERCISES } from './posture';
@@ -21,6 +22,7 @@ export const EXERCISES: readonly Exercise[] = [
   ...KNEE_EXERCISES,
   ...ANKLE_EXERCISES,
   ...NECK_UPPER_BACK_EXERCISES,
+  ...JUMP_EXERCISES,
 ];
 
 const EXERCISE_MAP = new Map(EXERCISES.map((e) => [e.id, e]));
@@ -54,4 +56,5 @@ export {
   KNEE_EXERCISES,
   ANKLE_EXERCISES,
   NECK_UPPER_BACK_EXERCISES,
+  JUMP_EXERCISES,
 };

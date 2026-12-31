@@ -32,6 +32,7 @@ export function ExerciseCard({ exercise, index, onPress, completed = false }: Pr
       <View style={styles.body}>
         <Text style={styles.name}>{exercise.name}</Text>
         <Text style={styles.volume}>{describeVolume(exercise)}</Text>
+        {exercise.doseNote ? <Text style={styles.purpose}>{exercise.doseNote}</Text> : null}
         <Text style={styles.purpose} numberOfLines={2}>
           {exercise.purpose}
         </Text>

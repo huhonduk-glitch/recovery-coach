@@ -24,7 +24,7 @@ const SLIDES: Slide[] = [
   {
     eyebrow: '리커버핏 Coach',
     title: '지금 몸 상태에 맞는\n회복 루틴을 안내해요',
-    body: '간단한 설문에 답하면, 아픈 부위와 몸 상태에 맞는 운동과 영양 가이드를 알려 드려요.',
+    body: '아픈 부위나 운동 목적을 고르면, 단계별로 무엇을 어떻게 할지 알려 드려요.',
     items: [
       '부위별 회복 운동을 4단계로 나눠 안내합니다',
       '체형교정, 동적웜업, 기능성 운동을 제공합니다',
@@ -82,9 +82,9 @@ export default function OnboardingScreen() {
               />
             ) : null}
             <Button
-              label={isLast ? '시작하기' : '다음'}
+              label={isLast ? '홈으로' : '다음'}
               onPress={() => {
-                if (isLast) router.push('/onboarding/safety');
+                if (isLast) router.replace('/(tabs)');
                 else setIndex((i) => i + 1);
               }}
               style={styles.nextButton}

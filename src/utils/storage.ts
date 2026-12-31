@@ -19,6 +19,9 @@ export const STORAGE_KEYS = {
   settings: '@rfc/settings',
   videoOverrides: '@rfc/videoOverrides',
   libraryOverrides: '@rfc/libraryOverrides',
+  safetyCheck: '@rfc/safetyCheck',
+  phaseChecks: '@rfc/phaseChecks',
+  performanceRecords: '@rfc/performanceRecords',
 } as const;
 
 export type StorageKey = (typeof STORAGE_KEYS)[keyof typeof STORAGE_KEYS];
@@ -38,6 +41,9 @@ export const ALL_STORAGE_KEYS: readonly StorageKey[] = [
   STORAGE_KEYS.workoutLogs,
   STORAGE_KEYS.dailyChecks,
   STORAGE_KEYS.settings,
+  STORAGE_KEYS.safetyCheck,
+  STORAGE_KEYS.phaseChecks,
+  STORAGE_KEYS.performanceRecords,
 ];
 
 export async function getJSON<T>(key: StorageKey, fallback: T): Promise<T> {

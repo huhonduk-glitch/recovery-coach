@@ -31,6 +31,7 @@ const CATEGORIES: { value: ExerciseCategory; label: string }[] = [
   { value: 'kneeRecovery', label: '무릎 회복' },
   { value: 'ankleRecovery', label: '발목 회복' },
   { value: 'neckUpperBackRecovery', label: '목·등 회복' },
+  { value: 'peExam', label: '체대입시' },
 ];
 const LEVELS: { value: ExerciseLevel; label: string }[] = [
   { value: 'beginner', label: '초급' },

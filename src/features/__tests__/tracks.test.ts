@@ -5,7 +5,6 @@ import { PROGRAMS } from '@/data/programs';
 import { RED_FLAG_QUESTIONS } from '@/features/assessment/assessmentQuestions';
 import { assessmentTrack, type RedFlagId } from '@/features/assessment/assessmentTypes';
 import {
-  isCategoryAllowed,
   PURPOSE_CHOICES,
   PURPOSE_TRACK_FLAG_IDS,
   purposeToGoals,
@@ -125,21 +124,7 @@ describe('목적 트랙에서도 위험 신호를 건너뛰지 않는다', () =>
   });
 });
 
-describe('목적 트랙에서는 회복운동을 주지 않는다', () => {
-  it('회복 카테고리는 목적 트랙에서 막힌다', () => {
-    for (const category of RECOVERY_CATEGORIES) {
-      expect(isCategoryAllowed('purpose', category)).toBe(false);
-      expect(isCategoryAllowed('assessment', category)).toBe(true);
-    }
-  });
-
-  it('교정·웜업·기능성은 두 트랙 모두 열려 있다', () => {
-    for (const category of ['posture', 'dynamicWarmup', 'functional'] as const) {
-      expect(isCategoryAllowed('purpose', category)).toBe(true);
-      expect(isCategoryAllowed('assessment', category)).toBe(true);
-    }
-  });
-
+describe('목적만 보고 회복운동을 추천하지 않는다', () => {
   it('어떤 목적도 회복 카테고리를 가리키지 않는다', () => {
     for (const purpose of PURPOSE_CHOICES) {
       for (const category of purpose.categories) {
@@ -153,12 +138,6 @@ describe('목적 트랙에서는 회복운동을 주지 않는다', () => {
       const count = PROGRAMS.filter((p) => purpose.categories.includes(p.category)).length;
       expect(count).toBeGreaterThan(0);
     }
-  });
-
-  it('운동 탭이 트랙에 따라 목록을 거른다', () => {
-    const source = read('app/(tabs)/workout.tsx');
-    expect(source).toContain('isCategoryAllowed');
-    expect(source).toContain('assessmentTrack');
   });
 });
 

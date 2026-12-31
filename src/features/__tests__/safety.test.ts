@@ -44,27 +44,34 @@ describe('시나리오 9 — 운동 중 통증 조정', () => {
 });
 
 describe('시나리오 10 — 라우트 우회 차단', () => {
-  const FRESH = { consentValid: false, privacyValid: false, hasAssessment: false, blocked: false };
-  const CONSENTED = { consentValid: true, privacyValid: true, hasAssessment: false, blocked: false };
-  const BLOCKED = { consentValid: true, privacyValid: true, hasAssessment: true, blocked: true };
-  const OK = { consentValid: true, privacyValid: true, hasAssessment: true, blocked: false };
+  const base = { hasAssessment: false, blocked: false, checkValid: false };
+  const FRESH = { ...base, consentValid: false, privacyValid: false };
+  const CONSENTED = { ...base, consentValid: true, privacyValid: true };
+  const BLOCKED = { ...CONSENTED, hasAssessment: true, blocked: true, checkValid: true };
+  const OK = { ...CONSENTED, checkValid: true };
 
-  it.each([['(tabs)', 'index'], ['workout', 'player'], ['nutrition', 'result']])(
-    '동의 전에는 %s/%s 에 갈 수 없다',
-    (group, screen) => {
-      expect(isRouteAllowed(FRESH, [group, screen])).toBe(false);
-    },
-  );
-
-  it('동의 전에는 온보딩만 허용된다', () => {
-    expect(isRouteAllowed(FRESH, ['onboarding', 'safety'])).toBe(true);
-    expect(resolveGateRoute(FRESH)).toBe('/onboarding');
+  it('동의·확인 전에도 둘러볼 수 있다', () => {
+    expect(isRouteAllowed(FRESH, ['(tabs)', 'workout'])).toBe(true);
+    expect(isRouteAllowed(FRESH, ['workout', 'jump'])).toBe(true);
+    expect(resolveGateRoute(FRESH)).toBe('/(tabs)');
   });
 
-  it('설문 전에는 탭·운동 화면에 갈 수 없다', () => {
-    expect(isRouteAllowed(CONSENTED, ['(tabs)', 'index'])).toBe(false);
-    expect(isRouteAllowed(CONSENTED, ['workout', 'player'])).toBe(false);
+  it('동의나 안전 확인이 하나라도 빠지면 운동을 시작할 수 없다', () => {
+    for (const state of [
+      FRESH,
+      CONSENTED,
+      { ...OK, consentValid: false },
+      { ...OK, privacyValid: false },
+    ]) {
+      expect(isRouteAllowed(state, ['workout', 'player'])).toBe(false);
+      expect(resolveGateRoute(state, ['workout', 'player'])).toBe('/safety-check');
+    }
+  });
+
+  it('설문하지 않았으면 결과 화면은 열리지 않는다', () => {
     expect(isRouteAllowed(CONSENTED, ['assessment'])).toBe(true);
+    expect(isRouteAllowed(CONSENTED, ['assessment', 'result'])).toBe(false);
+    expect(resolveGateRoute(CONSENTED, ['assessment', 'result'])).toBe('/(tabs)');
   });
 
   it.each([
@@ -72,6 +79,8 @@ describe('시나리오 10 — 라우트 우회 차단', () => {
     ['(tabs)', 'workout'],
     ['(tabs)', 'nutrition'],
     ['workout', 'player'],
+    ['workout', 'jump'],
+    ['safety-check', ''],
     ['nutrition', 'result'],
     ['assessment', 'result'],
   ])('차단 상태에서는 %s/%s 로 빠져나갈 수 없다', (group, screen) => {
@@ -87,7 +96,7 @@ describe('시나리오 10 — 라우트 우회 차단', () => {
     expect(isRouteAllowed(BLOCKED, ['assessment'])).toBe(true);
   });
 
-  it('정상 사용자는 모든 화면에 접근할 수 있다', () => {
+  it('확인을 마친 사용자는 설문 없이도 운동할 수 있다', () => {
     expect(isRouteAllowed(OK, ['(tabs)', 'index'])).toBe(true);
     expect(isRouteAllowed(OK, ['workout', 'player'])).toBe(true);
     expect(resolveGateRoute(OK)).toBe('/(tabs)');

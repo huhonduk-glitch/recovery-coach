@@ -18,6 +18,7 @@ const CATEGORY_LABEL: Record<Exercise['category'], string> = {
   kneeRecovery: '무릎 회복',
   ankleRecovery: '발목 회복',
   neckUpperBackRecovery: '목·등 회복',
+  peExam: '체대입시',
 };
 
 type Filter = 'all' | 'hasVideo' | 'noVideo';

@@ -7,6 +7,8 @@ export { BodyRegionSelector } from './BodyRegionSelector';
 export { ProgressBar } from './ProgressBar';
 export { SafetyNotice } from './SafetyNotice';
 export { ExerciseCard } from './ExerciseCard';
+export { FullText, PrivacyConsentCard } from './PrivacyConsentCard';
+export { ProgramRow } from './ProgramRow';
 export { NutritionCard } from './NutritionCard';
 export { MissionList } from './MissionList';
 export { WebStorageNotice, WEB_STORAGE_MESSAGE } from './WebStorageNotice';
