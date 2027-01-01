@@ -18,6 +18,7 @@ export { EmptyState } from './EmptyState';
 export { ErrorBoundary } from './ErrorBoundary';
 export { BodyDiagram } from './BodyDiagram';
 export { AnatomyDiagram } from './AnatomyDiagram';
+export { Exercise3dLink } from './Exercise3dLink';
 export { ExerciseFigure } from './ExerciseFigure';
 export { ExerciseVideoLink } from './ExerciseVideoLink';
 export { WeightInput } from './WeightInput';

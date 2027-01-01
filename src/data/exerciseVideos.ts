@@ -85,6 +85,7 @@ export const EXERCISE_VIDEOS: Record<string, ExerciseVideo[]> = {
       title: '[무릎 재활 1주차] 누워서 발목 당겨 다리 들기',
       source: '유튜브 · 단계별 시리즈',
       korean: true,
+      note: '누워서 하는 방법입니다. 앱의 그림은 앉아서 합니다.',
     },
   ],
 

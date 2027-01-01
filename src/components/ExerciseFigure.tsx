@@ -1,10 +1,12 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { getExerciseImage } from '@/data/exerciseImages';
+import { EXERCISE_CLIPS } from '@/data/exerciseMotions';
 import type { Exercise } from '@/features/exercise/exerciseTypes';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import { BodyDiagram } from './BodyDiagram';
+import { ExerciseClip } from './ExerciseClip';
 
 interface Props {
   exercise: Exercise;
@@ -16,17 +18,28 @@ interface Props {
  * 운동 동작 그림.
  *
  * 순서대로 찾아서 보여 준다.
- *   1) 앱에 등록된 이미지 (src/data/exerciseImages.ts)
- *   2) 원격 썸네일 URL (exercise.thumbnailUrl)
- *   3) 둘 다 없으면 부위 표시 그림 + 안내
+ *   1) 직접 만든 움직이는 그림 (src/data/exerciseMotions.ts)
+ *   2) 앱에 등록된 이미지 (src/data/exerciseImages.ts)
+ *   3) 원격 썸네일 URL (exercise.thumbnailUrl)
+ *   4) 모두 없으면 부위 표시 그림 + 안내
  *
  * ⚠️ 부위 표시 그림은 '어디를 쓰는 운동인지'만 알려 준다.
  *    자세를 보여 주는 그림이 아니라는 점을 화면에서 분명히 밝힌다.
  */
 export function ExerciseFigure({ exercise, compact = false }: Props) {
+  const clip = EXERCISE_CLIPS[exercise.id];
   const local = getExerciseImage(exercise.id);
   const remote = exercise.thumbnailUrl;
   const height = compact ? 160 : 220;
+
+  if (clip) {
+    return (
+      <View style={styles.clip}>
+        <ExerciseClip clip={clip} name={exercise.name} />
+        <Text style={styles.body}>{clip.note}</Text>
+      </View>
+    );
+  }
 
   if (local !== null) {
     return (
@@ -82,6 +95,13 @@ const styles = StyleSheet.create({
     width: '100%',
     borderRadius: radius.lg,
     backgroundColor: colors.surfaceAlt,
+    marginBottom: spacing.lg,
+  },
+  clip: {
+    gap: spacing.sm,
+    backgroundColor: colors.surface,
+    borderRadius: radius.lg,
+    padding: spacing.md,
     marginBottom: spacing.lg,
   },
   placeholder: {

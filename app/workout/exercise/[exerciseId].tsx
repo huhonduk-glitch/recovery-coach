@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import {
   Button,
   Card,
+  Exercise3dLink,
   ExerciseFigure,
   ExerciseVideoLink,
   SafetyNotice,
@@ -65,6 +66,7 @@ export default function ExerciseDetailScreen() {
       {exercise.doseNote ? <Text style={styles.purpose}>{exercise.doseNote}</Text> : null}
       <Text style={styles.purpose}>{exercise.purpose}</Text>
 
+      <Exercise3dLink exerciseId={exercise.id} />
       <ExerciseVideoLink exercise={exercise} />
 
       <Card title="이렇게 합니다">
