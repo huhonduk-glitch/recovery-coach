@@ -1,14 +1,12 @@
 import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { getExerciseImage } from '@/data/exerciseImages';
-import { EXERCISE_CLIPS } from '@/data/exerciseMotions';
-import { MOTION_OF } from '@/data/motions';
+import { clipFor } from '@/data/exerciseMotions';
 import type { Exercise } from '@/features/exercise/exerciseTypes';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import { BodyDiagram } from './BodyDiagram';
 import { ExerciseClip } from './ExerciseClip';
-import { MotionFigure } from './MotionFigure';
 
 interface Props {
   exercise: Exercise;
@@ -22,17 +20,16 @@ interface Props {
  * 운동 동작 그림.
  *
  * 순서대로 찾아서 보여 준다.
- *   1) 직접 만든 움직이는 그림 (src/data/exerciseMotions.ts)
+ *   1) 직접 만든 움직이는 그림 (src/data/exerciseMotions.ts · clips3d.ts)
  *   2) 앱에 등록된 이미지 (src/data/exerciseImages.ts)
  *   3) 원격 썸네일 URL (exercise.thumbnailUrl)
- *   4) 코드로 그린 움직이는 사람 (src/data/motions.ts)
- *   5) 모두 없으면 부위 표시 그림 + 안내
+ *   4) 모두 없으면 부위 표시 그림 + 안내
  *
  * ⚠️ 부위 표시 그림은 '어디를 쓰는 운동인지'만 알려 준다.
  *    자세를 보여 주는 그림이 아니라는 점을 화면에서 분명히 밝힌다.
  */
 export function ExerciseFigure({ exercise, compact = false, bare = false }: Props) {
-  const clip = EXERCISE_CLIPS[exercise.id];
+  const clip = clipFor(exercise.id);
   const local = getExerciseImage(exercise.id);
   const remote = exercise.thumbnailUrl;
   const height = compact ? 160 : 220;
@@ -42,6 +39,7 @@ export function ExerciseFigure({ exercise, compact = false, bare = false }: Prop
       <View style={bare ? null : styles.clip}>
         <ExerciseClip clip={clip} name={exercise.name} />
         {bare ? null : <Text style={styles.body}>{clip.note}</Text>}
+        {bare || !clip.is3d ? null : <Text style={styles.credit}>{MODEL_CREDIT}</Text>}
       </View>
     );
   }
@@ -68,20 +66,6 @@ export function ExerciseFigure({ exercise, compact = false, bare = false }: Prop
     );
   }
 
-  const motionId = MOTION_OF[exercise.id];
-  if (motionId) {
-    return (
-      <View style={bare ? null : styles.clip}>
-        <MotionFigure key={motionId} motionId={motionId} name={exercise.name} />
-        {bare ? null : (
-          <Text style={styles.body}>
-            붉은 곳이 주로 쓰거나 늘어나는 부위예요. 예시 그림이라 속도와 횟수는 글 설명을 따라요.
-          </Text>
-        )}
-      </View>
-    );
-  }
-
   return (
     <View
       style={styles.placeholder}
@@ -100,6 +84,10 @@ export function ExerciseFigure({ exercise, compact = false, bare = false }: Prop
     </View>
   );
 }
+
+/** CC BY 4.0 이 요구하는 출처 표시 */
+export const MODEL_CREDIT =
+  '3D 모형: BodyParts3D, © The Database Center for Life Science, CC BY 4.0 (자세와 색을 바꿈)';
 
 const REGION_LABEL = {
   shoulder: '어깨',
@@ -137,4 +125,5 @@ const styles = StyleSheet.create({
   textArea: { flex: 1 },
   title: { ...typography.bodyStrong, color: colors.text, marginBottom: spacing.xs },
   body: { ...typography.small, color: colors.textMuted },
+  credit: { ...typography.caption, color: colors.textMuted },
 });

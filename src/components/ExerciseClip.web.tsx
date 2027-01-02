@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import type { ExerciseClip as Clip } from '@/data/exerciseMotions';
-
-import { Button } from './Button';
+import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '@/theme';
 
 /** 웹 빌드에서 파일은 주소 글자이거나 { uri } 로 온다 */
 const toUrl = (file: unknown) => (typeof file === 'string' ? file : (file as { uri: string }).uri);
@@ -20,7 +20,7 @@ export function ExerciseClip({ clip, name }: { clip: Clip; name: string }) {
   }, [src]);
 
   return (
-    <>
+    <View style={styles.root}>
       <video
         ref={ref}
         src={src}
@@ -31,13 +31,30 @@ export function ExerciseClip({ clip, name }: { clip: Clip; name: string }) {
         aria-label={`${name} 움직이는 그림`}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        style={{ display: 'block', width: '100%', aspectRatio: '960 / 470' }}
+        style={{ display: 'block', width: '100%', aspectRatio: String(clip.ratio) }}
       />
-      <Button
-        label={playing ? '그림 멈추기' : '그림 움직이기'}
-        variant="outline"
+      <Pressable
         onPress={() => (playing ? ref.current?.pause() : play())}
-      />
-    </>
+        accessibilityRole="button"
+        accessibilityLabel={playing ? '그림 멈추기' : '그림 움직이기'}
+        style={styles.toggle}
+      >
+        <Text style={styles.toggleText}>{playing ? '멈추기' : '움직이기'}</Text>
+      </Pressable>
+    </View>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { borderRadius: radius.md, overflow: 'hidden' },
+  toggle: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    minWidth: MIN_TOUCH_SIZE,
+    minHeight: MIN_TOUCH_SIZE,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+  },
+  toggleText: { ...typography.smallStrong, color: colors.textMuted },
+});

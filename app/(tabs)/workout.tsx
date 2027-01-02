@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ListRow, MotionThumb, Screen } from '@/components';
+import { ExerciseThumb, ListRow, Screen } from '@/components';
 import { MENU } from '@/data/menu';
 import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '@/theme';
 
@@ -48,7 +48,7 @@ export default function WorkoutTabScreen() {
             {open.map((item) => (
               <ListRow
                 key={item.id}
-                art={<MotionThumb motionId={item.motion} />}
+                art={<ExerciseThumb clipId={item.motion} />}
                 title={item.label}
                 desc={item.desc}
                 onPress={() =>

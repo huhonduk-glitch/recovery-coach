@@ -10,11 +10,11 @@ export function ExerciseClip({ clip, name }: { clip: Clip; name: string }) {
   return (
     <Image
       source={clip.poster}
-      style={styles.image}
+      style={[styles.image, { aspectRatio: clip.ratio }]}
       resizeMode="contain"
       accessibilityLabel={`${name} 동작 그림`}
     />
   );
 }
 
-const styles = StyleSheet.create({ image: { width: '100%', aspectRatio: 960 / 470 } });
+const styles = StyleSheet.create({ image: { width: '100%' } });

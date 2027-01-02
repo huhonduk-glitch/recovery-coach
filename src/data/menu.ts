@@ -1,5 +1,7 @@
 import type { ExerciseCategory } from '@/features/exercise/exerciseTypes';
 
+import type { Clip3dId } from './clips3d';
+
 /**
  * 「운동」 탭 메뉴.
  *
@@ -13,8 +15,8 @@ export interface MenuItem {
   label: string;
   desc: string;
   category: ExerciseCategory | null;
-  /** 왼쪽에 보일 그림 (motions.ts) */
-  motion?: string;
+  /** 왼쪽에 보일 그림 (clips3d.ts) */
+  motion?: Clip3dId;
 }
 
 export interface MenuGroup {

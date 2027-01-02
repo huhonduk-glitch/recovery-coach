@@ -7,10 +7,10 @@ import {
   Card,
   describeVolume,
   ExerciseFigure,
+  ExerciseThumb,
   ListRow,
   LoadingScreen,
   MissionList,
-  MotionThumb,
   Screen,
   WebStorageNotice,
 } from '@/components';
@@ -125,20 +125,20 @@ export default function HomeScreen() {
       }
     >
       <ListRow
-        art={<MotionThumb motionId="sideBend" />}
+        art={<ExerciseThumb clipId="sideBend" />}
         title="5분 루틴"
         desc="시간이 없는 날, 목과 어깨, 골반, 발목"
         onPress={() => router.push('/workout/list/quick')}
       />
       <ListRow
-        art={<MotionThumb motionId="goblet" />}
+        art={<ExerciseThumb clipId="goblet" />}
         title="다른 운동"
         desc="재활, 근력, 달리기, 체대입시"
         onPress={() => router.push('/(tabs)/workout')}
       />
       {jumpCm !== null ? (
         <ListRow
-          art={<MotionThumb motionId="broadJump" />}
+          art={<ExerciseThumb clipId="broadJump" />}
           title="제자리멀리뛰기"
           value={`${jumpCm}cm`}
           onPress={() => router.push('/workout/jump')}
@@ -146,7 +146,7 @@ export default function HomeScreen() {
       ) : null}
       {weekCount > 0 ? (
         <ListRow
-          art={<MotionThumb motionId="run" />}
+          art={<ExerciseThumb clipId="run" />}
           title="이번 주 운동"
           value={`${weekCount}회`}
           onPress={() => router.push('/(tabs)/logs')}
