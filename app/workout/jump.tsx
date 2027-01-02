@@ -187,8 +187,8 @@ export default function JumpScreen() {
 
       <Card title="뛰는 자세 살펴보기">
         <Text style={styles.body}>
-          옆에서 찍은 영상을 고르면 뛰는 순간과 착지, 관절 각도를 봐요. 자세 분석 화면이 새로 열리고,
-          영상은 이 기기 밖으로 나가지 않아요. 다른 사람을 찍을 때는 먼저 허락을 받아요.
+          옆에서 찍은 영상을 고르면 뛰는 순간과 착지, 관절 각도를 봐요. 자세 분석 화면이 새로
+          열리고, 영상은 이 기기 밖으로 나가지 않아요. 다른 사람을 찍을 때는 먼저 허락을 받아요.
         </Text>
         <Button
           label="자세 분석 열기"
@@ -230,16 +230,16 @@ export default function JumpScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { ...typography.heading, color: colors.onPrimary },
-  latest: { ...typography.measure, color: colors.onPrimary, marginTop: spacing.sm },
-  heroNote: { ...typography.body, color: colors.onPrimaryMuted },
+  title: { ...typography.heading, color: colors.text },
+  latest: { ...typography.measure, color: colors.text, marginTop: spacing.sm },
+  heroNote: { ...typography.body, color: colors.textMuted },
   body: { ...typography.body, color: colors.text, marginBottom: spacing.md },
   note: { ...typography.small, color: colors.textMuted, marginTop: spacing.xs },
   lane: {
     height: 44,
     marginTop: spacing.xl,
     borderBottomWidth: 2,
-    borderBottomColor: colors.matLine,
+    borderBottomColor: colors.border,
   },
   mark: {
     position: 'absolute',
@@ -247,9 +247,9 @@ const styles = StyleSheet.create({
     width: 3,
     marginLeft: -1.5,
     height: 24,
-    backgroundColor: colors.onPrimaryMuted,
+    backgroundColor: colors.textMuted,
   },
-  markLatest: { height: 44, width: 5, marginLeft: -2.5, backgroundColor: colors.tape },
+  markLatest: { height: 44, width: 5, marginLeft: -2.5, backgroundColor: colors.primary },
   laneEnds: { flexDirection: 'row', justifyContent: 'space-between' },
   inputRow: {
     flexDirection: 'row',

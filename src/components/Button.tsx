@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, type ViewStyle } from '
 
 import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '@/theme';
 
-type Variant = 'primary' | 'secondary' | 'outline' | 'danger' | 'go';
+type Variant = 'primary' | 'secondary' | 'outline' | 'danger';
 
 interface Props {
   label: string;
@@ -15,7 +15,6 @@ interface Props {
 
 /**
  * 앱 공통 버튼.
- * go(노랑)는 「시작 · 다음」 전용이다. 한 화면에 하나만 둔다.
  * danger 는 운동 중단·상담 안내 전용이다. 일반 동작에 쓰지 않는다.
  */
 export function Button({
@@ -57,17 +56,15 @@ export function Button({
 const VARIANT_STYLE: Record<Variant, ViewStyle> = {
   primary: { backgroundColor: colors.primary },
   secondary: { backgroundColor: colors.secondary },
-  outline: { backgroundColor: 'transparent', borderWidth: 1.5, borderColor: colors.primary },
+  outline: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
   danger: { backgroundColor: colors.danger },
-  go: { backgroundColor: colors.tape },
 };
 
 const VARIANT_TEXT = {
   primary: { color: colors.onPrimary },
   secondary: { color: colors.onPrimary },
-  outline: { color: colors.primary },
+  outline: { color: colors.text },
   danger: { color: colors.onPrimary },
-  go: { color: colors.onTape },
 } as const;
 
 const styles = StyleSheet.create({

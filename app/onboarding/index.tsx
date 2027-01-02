@@ -107,8 +107,8 @@ export default function OnboardingScreen() {
 }
 
 const styles = StyleSheet.create({
-  title: { ...typography.display, color: colors.onPrimary, marginBottom: spacing.md },
-  body: { ...typography.body, color: colors.onPrimaryMuted },
+  title: { ...typography.display, color: colors.text, marginBottom: spacing.md },
+  body: { ...typography.body, color: colors.textMuted },
   list: { gap: spacing.sm },
   item: { ...typography.body, color: colors.textMuted },
   footer: { gap: spacing.lg },

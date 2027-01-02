@@ -79,7 +79,6 @@ export default function ProgramDetailScreen() {
       footer={
         <Button
           label="운동 시작"
-          variant="go"
           onPress={() =>
             router.push({ pathname: '/workout/player', params: { programId: program.id, pain } })
           }
@@ -164,10 +163,10 @@ export default function ProgramDetailScreen() {
 
 const styles = StyleSheet.create({
   title: { ...typography.heading, color: colors.text, marginBottom: spacing.xs },
-  heroTitle: { ...typography.display, color: colors.onPrimary },
-  heroSub: { ...typography.title, color: colors.onPrimary, marginTop: spacing.xs },
-  heroDesc: { ...typography.body, color: colors.onPrimaryMuted, marginTop: spacing.md },
-  heroMeta: { ...typography.bodyStrong, color: colors.onPrimary, marginTop: spacing.sm },
+  heroTitle: { ...typography.display, color: colors.text },
+  heroSub: { ...typography.title, color: colors.text, marginTop: spacing.xs },
+  heroDesc: { ...typography.body, color: colors.textMuted, marginTop: spacing.md },
+  heroMeta: { ...typography.bodyStrong, color: colors.text, marginTop: spacing.sm },
   gap: { height: spacing.xl },
   blockHead: {
     flexDirection: 'row',

@@ -1,48 +1,51 @@
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { colors, MIN_TOUCH_SIZE, spacing, typography } from '@/theme';
+import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '@/theme';
 
 interface Props {
   title: string;
   desc?: string;
-  /** 왼쪽 표시 (1단계, 2국면, 순서) */
+  /** 제목 위 꼬리표 (1단계, 오늘 권하는 단계) */
   lead?: string;
-  /** 오른쪽 값 (10회 x 3세트, 235cm) */
+  /** 제목 아래 값 (10회 x 3세트, 235cm) */
   value?: string;
   /** 지금 할 것 */
   current?: boolean;
+  /** 왼쪽 그림 */
+  art?: ReactNode;
   onPress?: () => void;
   accessibilityLabel?: string;
-  children?: ReactNode;
 }
 
-/** 목록 한 줄. 상자 대신 가는 줄로 나눈다. */
+/** 목록 한 줄. 흰 카드에 그림, 글, 화살표를 둔다. */
 export function ListRow({
   title,
   desc,
   lead,
   value,
   current = false,
+  art,
   onPress,
   accessibilityLabel,
-  children,
 }: Props) {
   const body = (
     <>
-      {lead ? (
-        <Text
-          style={[styles.lead, lead.length > 2 && styles.leadWide, current && styles.leadCurrent]}
-        >
-          {lead}
-        </Text>
-      ) : null}
+      {art}
       <View style={styles.body}>
+        {lead ? <Text style={[styles.lead, current && styles.leadCurrent]}>{lead}</Text> : null}
         <Text style={styles.title}>{title}</Text>
-        {desc ? <Text style={styles.desc}>{desc}</Text> : null}
-        {children}
+        {desc ? (
+          <Text style={styles.desc} numberOfLines={2}>
+            {desc}
+          </Text>
+        ) : null}
+        {value ? <Text style={styles.value}>{value}</Text> : null}
       </View>
-      {value ? <Text style={styles.value}>{value}</Text> : null}
+      {onPress ? (
+        <MaterialCommunityIcons name="chevron-right" size={22} color={colors.textDisabled} />
+      ) : null}
     </>
   );
 
@@ -52,7 +55,7 @@ export function ListRow({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? (desc ? `${title}. ${desc}` : title)}
-      style={({ pressed }) => [styles.root, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.root, current && styles.current, pressed && styles.pressed]}
     >
       {body}
     </Pressable>
@@ -62,24 +65,31 @@ export function ListRow({
 const styles = StyleSheet.create({
   root: {
     flexDirection: 'row',
-    alignItems: 'baseline',
+    alignItems: 'center',
     gap: spacing.md,
-    minHeight: MIN_TOUCH_SIZE + spacing.md,
-    paddingVertical: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    minHeight: MIN_TOUCH_SIZE + spacing.lg,
+    padding: spacing.md,
+    marginBottom: spacing.sm,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.lg,
   },
+  current: { borderColor: colors.primary },
   pressed: { backgroundColor: colors.surfaceAlt },
-  lead: { ...typography.smallStrong, color: colors.textMuted, minWidth: 20 },
-  leadWide: { minWidth: 48 },
-  leadCurrent: {
-    color: colors.onTape,
-    backgroundColor: colors.tape,
-    textAlign: 'center',
-    borderRadius: 3,
+  lead: {
+    ...typography.caption,
+    alignSelf: 'flex-start',
+    color: colors.textMuted,
+    backgroundColor: colors.surfaceAlt,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.sm,
+    overflow: 'hidden',
+    marginBottom: spacing.xs,
   },
+  leadCurrent: { color: colors.onPrimary, backgroundColor: colors.primary },
   body: { flex: 1 },
-  title: { ...typography.title, color: colors.text },
-  desc: { ...typography.small, color: colors.textMuted, marginTop: spacing.xxs },
-  value: { ...typography.smallStrong, color: colors.primary },
+  title: { ...typography.bodyStrong, color: colors.text },
+  desc: { ...typography.small, color: colors.textMuted },
+  value: { ...typography.smallStrong, color: colors.primary, marginTop: spacing.xxs },
 });

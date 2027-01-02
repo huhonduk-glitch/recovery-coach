@@ -1,9 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ListRow, Screen } from '@/components';
+import { ListRow, MotionThumb, Screen } from '@/components';
 import { MENU } from '@/data/menu';
-import { colors, MIN_TOUCH_SIZE, spacing, typography } from '@/theme';
+import { colors, MIN_TOUCH_SIZE, radius, spacing, typography } from '@/theme';
 
 /** 운동 탭 — 재활 / 트레이닝 메뉴 */
 export default function WorkoutTabScreen() {
@@ -14,22 +14,27 @@ export default function WorkoutTabScreen() {
   return (
     <Screen
       hero={
-        <View style={styles.tabs}>
-          {MENU.map((s) => {
-            const active = s.id === current.id;
-            return (
-              <Pressable
-                key={s.id}
-                onPress={() => router.setParams({ section: s.id })}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: active }}
-                style={[styles.tab, active && styles.tabActive]}
-              >
-                <Text style={[styles.tabText, active && styles.tabTextActive]}>{s.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <>
+          <Text style={styles.title} accessibilityRole="header">
+            운동
+          </Text>
+          <View style={styles.tabs}>
+            {MENU.map((s) => {
+              const active = s.id === current.id;
+              return (
+                <Pressable
+                  key={s.id}
+                  onPress={() => router.setParams({ section: s.id })}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  style={[styles.tab, active && styles.tabActive]}
+                >
+                  <Text style={[styles.tabText, active && styles.tabTextActive]}>{s.label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </>
       }
     >
       {current.groups.map((group) => {
@@ -43,6 +48,7 @@ export default function WorkoutTabScreen() {
             {open.map((item) => (
               <ListRow
                 key={item.id}
+                art={<MotionThumb motionId={item.motion} />}
                 title={item.label}
                 desc={item.desc}
                 onPress={() =>
@@ -71,17 +77,21 @@ export default function WorkoutTabScreen() {
 }
 
 const styles = StyleSheet.create({
-  tabs: { flexDirection: 'row', gap: spacing.xl },
+  title: { ...typography.display, color: colors.text, marginBottom: spacing.md },
+  tabs: { flexDirection: 'row', gap: spacing.sm },
   tab: {
     minHeight: MIN_TOUCH_SIZE,
     justifyContent: 'center',
-    borderBottomWidth: 4,
-    borderBottomColor: 'transparent',
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
   },
-  tabActive: { borderBottomColor: colors.tape },
-  tabText: { ...typography.heading, color: colors.onPrimaryMuted },
+  tabActive: { backgroundColor: colors.text, borderColor: colors.text },
+  tabText: { ...typography.bodyStrong, color: colors.textMuted },
   tabTextActive: { color: colors.onPrimary },
-  group: { marginBottom: spacing.xl },
-  groupTitle: { ...typography.smallStrong, color: colors.textMuted },
+  group: { marginBottom: spacing.lg },
+  groupTitle: { ...typography.smallStrong, color: colors.textMuted, marginBottom: spacing.sm },
   waiting: { ...typography.small, color: colors.textMuted, marginTop: spacing.lg },
 });

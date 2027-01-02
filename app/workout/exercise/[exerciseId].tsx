@@ -12,7 +12,7 @@ import {
 } from '@/components';
 import { getExercise } from '@/data/exercises';
 import { getProgram } from '@/data/programs';
-import { getProgramExercise , formatSeconds } from '@/features/exercise/workoutBuilder';
+import { getProgramExercise, formatSeconds } from '@/features/exercise/workoutBuilder';
 import { useLibrary } from '@/features/library/useLibrary';
 import { colors, radius, spacing, typography } from '@/theme';
 import { COMMON_STOP_SIGNS } from '@/utils/safety';
@@ -66,9 +66,6 @@ export default function ExerciseDetailScreen() {
       {exercise.doseNote ? <Text style={styles.purpose}>{exercise.doseNote}</Text> : null}
       <Text style={styles.purpose}>{exercise.purpose}</Text>
 
-      <Exercise3dLink exerciseId={exercise.id} />
-      <ExerciseVideoLink exercise={exercise} />
-
       <Card title="이렇게 합니다">
         {exercise.description.map((line, i) => (
           <View key={line} style={styles.stepRow}>
@@ -112,6 +109,9 @@ export default function ExerciseDetailScreen() {
           </Text>
         ))}
       </Card>
+
+      <Exercise3dLink exerciseId={exercise.id} />
+      <ExerciseVideoLink exercise={exercise} />
     </Screen>
   );
 }

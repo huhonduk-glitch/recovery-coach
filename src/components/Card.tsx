@@ -22,6 +22,8 @@ export function Card({ children, title, style }: Props) {
 const styles = StyleSheet.create({
   root: {
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
     padding: spacing.lg,
     marginBottom: spacing.lg,

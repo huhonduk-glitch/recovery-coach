@@ -5,18 +5,16 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, MIN_TOUCH_SIZE, spacing, typography } from '@/theme';
 
-import { Mat } from './Mat';
-
 interface Props {
   children: ReactNode;
   scroll?: boolean;
   /** 하단에 고정할 요소 (예: 다음 버튼) */
   footer?: ReactNode;
-  /** 맨 위 초록 매트에 놓을 내용 */
+  /** 화면 맨 위 제목 자리 */
   hero?: ReactNode;
 }
 
-function BackButton({ onMat }: { onMat: boolean }): ReactElement {
+function BackButton(): ReactElement {
   return (
     <Pressable
       onPress={() => (router.canGoBack() ? router.back() : router.replace('/(tabs)'))}
@@ -24,7 +22,7 @@ function BackButton({ onMat }: { onMat: boolean }): ReactElement {
       accessibilityLabel="뒤로"
       style={styles.back}
     >
-      <Text style={[styles.backText, onMat && styles.backOnMat]}>‹ 뒤로</Text>
+      <Text style={styles.backText}>‹ 뒤로</Text>
     </Pressable>
   );
 }
@@ -40,20 +38,25 @@ export function Screen({ children, scroll = true, footer, hero }: Props) {
   const segments: string[] = useSegments();
   // 웹 앱으로 설치하면 뒤로 단추가 없으므로 직접 둔다. 다른 화면에는 「닫기」가 있다.
   const showBack = segments[0] === 'workout' && segments[1] !== 'player';
-  const back = showBack ? <BackButton onMat={hero !== undefined} /> : undefined;
+  const back = showBack ? <BackButton /> : undefined;
 
   const contentPadding = {
     paddingTop: hero || showBack ? spacing.lg : insets.top + spacing.xl,
     paddingHorizontal: spacing.lg,
   };
 
-  const top = hero ? (
-    <Mat back={back}>{hero}</Mat>
-  ) : showBack ? (
-    <View style={{ paddingTop: insets.top + spacing.sm, paddingHorizontal: spacing.lg }}>
-      {back}
-    </View>
-  ) : null;
+  const top =
+    hero || showBack ? (
+      <View
+        style={{
+          paddingTop: insets.top + (showBack ? spacing.sm : spacing.xl),
+          paddingHorizontal: spacing.lg,
+        }}
+      >
+        {back}
+        {hero}
+      </View>
+    ) : null;
 
   const body = scroll ? (
     <ScrollView style={styles.flex} contentContainerStyle={{ paddingBottom: spacing.xxl }}>
@@ -101,7 +104,6 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   back: { minHeight: MIN_TOUCH_SIZE, alignSelf: 'flex-start', justifyContent: 'center' },
   backText: { ...typography.bodyStrong, color: colors.primary },
-  backOnMat: { color: colors.onPrimary },
   footer: {
     backgroundColor: colors.background,
     paddingHorizontal: spacing.lg,

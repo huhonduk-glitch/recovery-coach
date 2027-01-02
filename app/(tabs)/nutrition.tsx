@@ -57,8 +57,8 @@ export default function NutritionTabScreen() {
 }
 
 const styles = StyleSheet.create({
-  heroTitle: { ...typography.display, color: colors.onPrimary },
-  heroSub: { ...typography.body, color: colors.onPrimaryMuted, marginTop: spacing.xs },
+  heroTitle: { ...typography.display, color: colors.text },
+  heroSub: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs },
   mainButton: { marginBottom: spacing.xl },
   sectionTitle: { ...typography.title, color: colors.text, marginBottom: spacing.md },
   target: { ...typography.small, color: colors.textMuted, marginBottom: spacing.sm },

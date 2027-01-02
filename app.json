@@ -2,7 +2,7 @@
   "expo": {
     "name": "리커버핏 Coach",
     "slug": "recovery-coach",
-    "version": "0.9.0",
+    "version": "0.10.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "recoverfit",
@@ -11,7 +11,7 @@
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#0F5A49"
+      "backgroundColor": "#2563EB"
     },
     "ios": {
       "supportsTablet": true,
@@ -20,7 +20,7 @@
     "android": {
       "package": "com.recoverfit.coach",
       "adaptiveIcon": {
-        "backgroundColor": "#0F5A49",
+        "backgroundColor": "#2563EB",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -34,8 +34,8 @@
       "name": "리커버핏 Coach",
       "shortName": "리커버핏",
       "lang": "ko",
-      "themeColor": "#0F5A49",
-      "backgroundColor": "#EDF1EE",
+      "themeColor": "#2563EB",
+      "backgroundColor": "#F8FAFC",
       "display": "standalone",
       "description": "재활부터 체대입시까지, 오늘 할 운동을 단계별로 안내하는 앱"
     },

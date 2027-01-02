@@ -122,7 +122,7 @@ export default function ProgramListScreen() {
 
 const styles = StyleSheet.create({
   title: { ...typography.heading, color: colors.text, marginBottom: spacing.sm },
-  heroTitle: { ...typography.display, color: colors.onPrimary },
+  heroTitle: { ...typography.display, color: colors.text },
   body: { ...typography.body, color: colors.text },
   button: { marginTop: spacing.md },
 });

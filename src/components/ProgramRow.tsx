@@ -1,6 +1,7 @@
 import type { Program } from '@/features/exercise/exerciseTypes';
-import { exercisesFor, formatDuration } from '@/features/exercise/workoutBuilder';
+import { blockOf, exercisesFor, formatDuration } from '@/features/exercise/workoutBuilder';
 
+import { ExerciseThumb } from './ExerciseThumb';
 import { ListRow } from './ListRow';
 
 interface Props {
@@ -14,12 +15,15 @@ interface Props {
 export function ProgramRow({ program, onPress, badge }: Props) {
   const [head = program.title, tail] = program.title.split(' · ');
   // 상세 화면과 같은 방식으로 계산해 두 화면의 시간이 어긋나지 않게 한다
-  const seconds = exercisesFor(program, null).reduce((sum, e) => sum + e.estimatedSeconds, 0);
+  const exercises = exercisesFor(program, null);
+  const first = exercises.find((e) => blockOf(program, e.id) === 'main');
+  const seconds = exercises.reduce((sum, e) => sum + e.estimatedSeconds, 0);
   return (
     <ListRow
-      lead={tail ? head.split(' ').pop() : undefined}
+      art={<ExerciseThumb exerciseId={first?.id} />}
+      lead={[tail ? head.split(' ').pop() : null, badge].filter(Boolean).join(', ') || undefined}
       title={tail ?? head}
-      desc={badge ? `${badge}. ${program.description}` : program.description}
+      desc={program.description}
       value={formatDuration(seconds)}
       current={badge !== undefined}
       onPress={onPress}

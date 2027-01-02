@@ -114,8 +114,8 @@ function abortLabel(reason: NonNullable<WorkoutLog['abortReason']>): string {
 }
 
 const styles = StyleSheet.create({
-  title: { ...typography.display, color: colors.onPrimary },
-  subtitle: { ...typography.body, color: colors.onPrimaryMuted, marginTop: spacing.xs },
+  title: { ...typography.display, color: colors.text },
+  subtitle: { ...typography.body, color: colors.textMuted, marginTop: spacing.xs },
   chart: {
     flexDirection: 'row',
     alignItems: 'flex-end',

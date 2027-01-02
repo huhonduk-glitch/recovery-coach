@@ -13,6 +13,8 @@ export interface MenuItem {
   label: string;
   desc: string;
   category: ExerciseCategory | null;
+  /** 왼쪽에 보일 그림 (motions.ts) */
+  motion?: string;
 }
 
 export interface MenuGroup {
@@ -41,11 +43,30 @@ export const MENU: readonly MenuSection[] = [
             label: '무릎',
             desc: '4단계, 통과 기준을 채우며 올라가요',
             category: 'kneeRecovery',
+            motion: 'wallSquat',
           },
-          { id: 'shoulder', label: '어깨', desc: '4단계', category: 'shoulderRecovery' },
-          { id: 'ankle', label: '발목', desc: '4단계', category: 'ankleRecovery' },
-          { id: 'back', label: '허리', desc: '4단계', category: 'backRecovery' },
-          { id: 'neck', label: '목·등', desc: '4단계', category: 'neckUpperBackRecovery' },
+          {
+            id: 'shoulder',
+            label: '어깨',
+            desc: '4단계',
+            category: 'shoulderRecovery',
+            motion: 'stickV',
+          },
+          {
+            id: 'ankle',
+            label: '발목',
+            desc: '4단계',
+            category: 'ankleRecovery',
+            motion: 'calfRaise',
+          },
+          { id: 'back', label: '허리', desc: '4단계', category: 'backRecovery', motion: 'birdDog' },
+          {
+            id: 'neck',
+            label: '목·등',
+            desc: '4단계',
+            category: 'neckUpperBackRecovery',
+            motion: 'neckSide',
+          },
           { id: 'elbow', label: '팔꿈치', desc: '준비 중', category: null },
         ],
       },
@@ -64,6 +85,7 @@ export const MENU: readonly MenuSection[] = [
             label: '5분 루틴',
             desc: '목과 어깨, 골반, 발목. 전후를 비교해요',
             category: 'quick',
+            motion: 'sideBend',
           },
         ],
       },
@@ -75,6 +97,7 @@ export const MENU: readonly MenuSection[] = [
             label: '근력과 근육',
             desc: '처음 시작, 근력, 근비대, 근지구력',
             category: 'resistance',
+            motion: 'curl',
           },
         ],
       },
@@ -86,6 +109,7 @@ export const MENU: readonly MenuSection[] = [
             label: '달리기',
             desc: '걷기와 번갈아, 기초 지구력, 인터벌',
             category: 'cardio',
+            motion: 'run',
           },
         ],
       },
@@ -97,9 +121,22 @@ export const MENU: readonly MenuSection[] = [
             label: '기본 움직임',
             desc: '스쿼트, 힌지, 런지, 밀기, 당기기',
             category: 'functional',
+            motion: 'goblet',
           },
-          { id: 'posture', label: '자세', desc: '굽은 등과 앞으로 나온 목', category: 'posture' },
-          { id: 'warmup', label: '웜업', desc: '운동 전 몸 데우기', category: 'dynamicWarmup' },
+          {
+            id: 'posture',
+            label: '자세',
+            desc: '굽은 등과 앞으로 나온 목',
+            category: 'posture',
+            motion: 'wallAngel',
+          },
+          {
+            id: 'warmup',
+            label: '웜업',
+            desc: '운동 전 몸 데우기',
+            category: 'dynamicWarmup',
+            motion: 'legSwing',
+          },
         ],
       },
       {
@@ -110,6 +147,7 @@ export const MENU: readonly MenuSection[] = [
             label: '제자리멀리뛰기',
             desc: '기록 재기, 시기별 훈련, 약점 보강',
             category: 'peExam',
+            motion: 'broadJump',
           },
           { id: 'peExamOthers', label: '나머지 실기 종목', desc: '준비 중', category: null },
         ],

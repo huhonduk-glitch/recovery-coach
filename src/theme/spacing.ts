@@ -11,10 +11,10 @@ export const spacing = {
 } as const;
 
 export const radius = {
-  sm: 4,
-  md: 6,
-  lg: 8,
-  xl: 12,
+  sm: 6,
+  md: 10,
+  lg: 16,
+  xl: 20,
   pill: 999,
 } as const;
 

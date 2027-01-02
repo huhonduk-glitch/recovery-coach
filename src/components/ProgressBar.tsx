@@ -6,12 +6,10 @@ interface Props {
   current: number;
   total: number;
   showLabel?: boolean;
-  /** 매트(초록) 위에 놓을 때 */
-  onMat?: boolean;
 }
 
 /** 설문·루틴 진행률. 칸 하나가 문항·운동 하나다. */
-export function ProgressBar({ current, total, showLabel = true, onMat = false }: Props) {
+export function ProgressBar({ current, total, showLabel = true }: Props) {
   return (
     <View style={styles.root}>
       <View
@@ -24,14 +22,14 @@ export function ProgressBar({ current, total, showLabel = true, onMat = false }:
             key={i}
             style={[
               styles.cell,
-              { backgroundColor: onMat ? colors.matLine : colors.border },
-              i < current && { backgroundColor: onMat ? colors.tape : colors.primary },
+              { backgroundColor: colors.border },
+              i < current && { backgroundColor: colors.primary },
             ]}
           />
         ))}
       </View>
       {showLabel ? (
-        <Text style={[styles.label, onMat && styles.labelOnMat]}>
+        <Text style={styles.label}>
           {current} / {total}
         </Text>
       ) : null}
@@ -42,7 +40,7 @@ export function ProgressBar({ current, total, showLabel = true, onMat = false }:
 const styles = StyleSheet.create({
   root: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.lg },
   track: { flex: 1, flexDirection: 'row', gap: 3 },
-  cell: { flex: 1, height: 6 },
+  cell: { flex: 1, height: 6, borderRadius: 3 },
   label: {
     ...typography.smallStrong,
     color: colors.textMuted,
@@ -50,5 +48,4 @@ const styles = StyleSheet.create({
     minWidth: 44,
     textAlign: 'right',
   },
-  labelOnMat: { color: colors.onPrimaryMuted },
 });

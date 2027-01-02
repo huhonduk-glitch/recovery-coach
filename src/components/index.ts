@@ -9,6 +9,8 @@ export { SafetyNotice } from './SafetyNotice';
 export { describeVolume, ExerciseCard } from './ExerciseCard';
 export { FullText, PrivacyConsentCard } from './PrivacyConsentCard';
 export { ListRow } from './ListRow';
+export { MotionThumb } from './MotionFigure';
+export { ExerciseThumb } from './ExerciseThumb';
 export { ProgramRow } from './ProgramRow';
 export { NutritionCard } from './NutritionCard';
 export { MissionList } from './MissionList';

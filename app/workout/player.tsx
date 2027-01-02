@@ -197,7 +197,6 @@ export default function WorkoutPlayerScreen() {
         footer={
           <Button
             label="시작하기"
-            variant="go"
             onPress={() => {
               setStage('playing');
               setRunning(true);
@@ -411,7 +410,7 @@ export default function WorkoutPlayerScreen() {
       scroll
       hero={
         <>
-          <ProgressBar current={index + 1} total={exercises.length} onMat />
+          <ProgressBar current={index + 1} total={exercises.length} />
           {program.warmupIds?.length ? (
             <Text style={styles.dose}>{BLOCK_LABEL[blockOf(program, current.id)]}</Text>
           ) : null}
@@ -419,6 +418,9 @@ export default function WorkoutPlayerScreen() {
             {current.name}
           </Text>
           <Text style={styles.volume}>{describeVolume(current)}</Text>
+          <View style={styles.figure}>
+            <ExerciseFigure exercise={current} compact bare />
+          </View>
           {current.doseNote ? <Text style={styles.dose}>{current.doseNote}</Text> : null}
           {current.restSeconds > 0 && (current.sets ?? 1) > 1 ? (
             <Text style={styles.dose}>세트 사이 {formatSeconds(current.restSeconds)} 쉬기</Text>
@@ -465,7 +467,6 @@ export default function WorkoutPlayerScreen() {
         <View style={styles.footerCol}>
           <Button
             label={mainLabel}
-            variant="go"
             onPress={() => {
               if (resting) {
                 // 「세트 완료」를 두 번 누르면 휴식이 통째로 사라지지 않게 1초는 막는다
@@ -504,8 +505,6 @@ export default function WorkoutPlayerScreen() {
         </View>
       }
     >
-      <ExerciseFigure exercise={current} compact />
-
       {easierMode ? (
         <SafetyNotice
           tone="warning"
@@ -557,10 +556,11 @@ const styles = StyleSheet.create({
   sectionTitle: { ...typography.title, color: colors.text, marginTop: spacing.lg },
   body: { ...typography.body, color: colors.text, marginBottom: spacing.sm },
   hint: { ...typography.small, color: colors.textMuted, marginBottom: spacing.md },
-  exerciseName: { ...typography.exerciseName, color: colors.onPrimary },
-  volume: { ...typography.heading, color: colors.tape, marginBottom: spacing.xs },
-  dose: { ...typography.body, color: colors.onPrimaryMuted },
-  stage: { ...typography.title, color: colors.onPrimary, marginTop: spacing.lg },
+  exerciseName: { ...typography.exerciseName, color: colors.text },
+  volume: { ...typography.title, color: colors.primary, marginBottom: spacing.sm },
+  figure: { marginBottom: spacing.sm },
+  dose: { ...typography.body, color: colors.textMuted },
+  stage: { ...typography.title, color: colors.text, marginTop: spacing.lg },
   timerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -568,17 +568,18 @@ const styles = StyleSheet.create({
     columnGap: spacing.md,
     marginTop: spacing.lg,
   },
-  timer: { ...typography.measure, color: colors.onPrimary },
+  timer: { ...typography.measure, color: colors.text },
   pause: {
     minHeight: MIN_TOUCH_SIZE,
     justifyContent: 'center',
     paddingHorizontal: spacing.lg,
     marginLeft: 'auto',
-    borderWidth: 1.5,
-    borderColor: colors.onPrimary,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
     borderRadius: radius.md,
   },
-  pauseText: { ...typography.bodyStrong, color: colors.onPrimary },
+  pauseText: { ...typography.bodyStrong, color: colors.text },
   stepRow: { flexDirection: 'row', marginBottom: spacing.sm },
   stepNumber: {
     ...typography.bodyStrong,

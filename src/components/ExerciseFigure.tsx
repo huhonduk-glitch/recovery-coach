@@ -2,16 +2,20 @@ import { Image, StyleSheet, Text, View } from 'react-native';
 
 import { getExerciseImage } from '@/data/exerciseImages';
 import { EXERCISE_CLIPS } from '@/data/exerciseMotions';
+import { MOTION_OF } from '@/data/motions';
 import type { Exercise } from '@/features/exercise/exerciseTypes';
 import { colors, radius, spacing, typography } from '@/theme';
 
 import { BodyDiagram } from './BodyDiagram';
 import { ExerciseClip } from './ExerciseClip';
+import { MotionFigure } from './MotionFigure';
 
 interface Props {
   exercise: Exercise;
   /** 크게 보여 줄지 (운동 상세) 작게 보여 줄지 (플레이어) */
   compact?: boolean;
+  /** 그림만 (다른 카드 안에 넣을 때) */
+  bare?: boolean;
 }
 
 /**
@@ -21,12 +25,13 @@ interface Props {
  *   1) 직접 만든 움직이는 그림 (src/data/exerciseMotions.ts)
  *   2) 앱에 등록된 이미지 (src/data/exerciseImages.ts)
  *   3) 원격 썸네일 URL (exercise.thumbnailUrl)
- *   4) 모두 없으면 부위 표시 그림 + 안내
+ *   4) 코드로 그린 움직이는 사람 (src/data/motions.ts)
+ *   5) 모두 없으면 부위 표시 그림 + 안내
  *
  * ⚠️ 부위 표시 그림은 '어디를 쓰는 운동인지'만 알려 준다.
  *    자세를 보여 주는 그림이 아니라는 점을 화면에서 분명히 밝힌다.
  */
-export function ExerciseFigure({ exercise, compact = false }: Props) {
+export function ExerciseFigure({ exercise, compact = false, bare = false }: Props) {
   const clip = EXERCISE_CLIPS[exercise.id];
   const local = getExerciseImage(exercise.id);
   const remote = exercise.thumbnailUrl;
@@ -34,9 +39,9 @@ export function ExerciseFigure({ exercise, compact = false }: Props) {
 
   if (clip) {
     return (
-      <View style={styles.clip}>
+      <View style={bare ? null : styles.clip}>
         <ExerciseClip clip={clip} name={exercise.name} />
-        <Text style={styles.body}>{clip.note}</Text>
+        {bare ? null : <Text style={styles.body}>{clip.note}</Text>}
       </View>
     );
   }
@@ -60,6 +65,20 @@ export function ExerciseFigure({ exercise, compact = false }: Props) {
         resizeMode="contain"
         accessibilityLabel={`${exercise.name} 동작 사진`}
       />
+    );
+  }
+
+  const motionId = MOTION_OF[exercise.id];
+  if (motionId) {
+    return (
+      <View style={bare ? null : styles.clip}>
+        <MotionFigure key={motionId} motionId={motionId} name={exercise.name} />
+        {bare ? null : (
+          <Text style={styles.body}>
+            붉은 곳이 주로 쓰거나 늘어나는 부위예요. 예시 그림이라 속도와 횟수는 글 설명을 따라요.
+          </Text>
+        )}
+      </View>
     );
   }
 
@@ -100,6 +119,8 @@ const styles = StyleSheet.create({
   clip: {
     gap: spacing.sm,
     backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.border,
     borderRadius: radius.lg,
     padding: spacing.md,
     marginBottom: spacing.lg,

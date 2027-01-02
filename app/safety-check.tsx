@@ -97,7 +97,6 @@ export default function SafetyCheckScreen() {
                 : `${state.checkValid ? '' : '해당 없음 · '}${needsConsent ? '동의하고 시작' : '바로 시작'}`
             }
             onPress={() => void submit()}
-            variant={flagged ? 'primary' : 'go'}
             loading={saving}
           />
           {!state.checkValid && !choosing ? (

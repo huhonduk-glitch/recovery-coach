@@ -46,14 +46,11 @@ export function ExerciseVideoLink({ exercise }: { exercise: Exercise }) {
   if (videos.length === 0) {
     return (
       <View style={styles.root}>
-        <Text style={styles.label}>동작 영상</Text>
-        <Text style={styles.title}>아직 연결된 영상이 없어요</Text>
-
+        <Text style={styles.label}>실제 영상이 궁금하면</Text>
         <Button
           label="유튜브에서 찾아보기"
           variant="outline"
           onPress={() => void openUrl(buildSearchUrl(exercise.name, regionLabel))}
-          style={styles.searchButton}
         />
         <Text style={styles.note}>
           검색 결과는 앱이 검증하지 않았습니다. 통증을 참으라거나 무리하라는 영상은 따라 하지
@@ -119,9 +116,7 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
     marginBottom: spacing.lg,
   },
-  label: { ...typography.small, color: colors.primary, marginBottom: spacing.md },
-  title: { ...typography.bodyStrong, color: colors.text },
-  searchButton: { marginTop: spacing.lg },
+  label: { ...typography.bodyStrong, color: colors.text, marginBottom: spacing.md },
   row: {
     flexDirection: 'row',
     alignItems: 'flex-start',

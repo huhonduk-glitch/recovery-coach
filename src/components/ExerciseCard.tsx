@@ -1,6 +1,7 @@
 import type { Exercise } from '@/features/exercise/exerciseTypes';
 import { formatSeconds } from '@/features/exercise/workoutBuilder';
 
+import { ExerciseThumb } from './ExerciseThumb';
 import { ListRow } from './ListRow';
 
 interface Props {
@@ -20,8 +21,8 @@ export function describeVolume(e: Exercise): string {
 export function ExerciseCard({ exercise, index, onPress }: Props) {
   return (
     <ListRow
-      lead={index !== undefined ? `${index + 1}` : undefined}
-      title={exercise.name}
+      art={<ExerciseThumb exerciseId={exercise.id} />}
+      title={index !== undefined ? `${index + 1}. ${exercise.name}` : exercise.name}
       desc={exercise.doseNote ?? exercise.purpose}
       value={describeVolume(exercise)}
       onPress={onPress}

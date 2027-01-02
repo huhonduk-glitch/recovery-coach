@@ -197,7 +197,7 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  heroTitle: { ...typography.display, color: colors.onPrimary },
+  heroTitle: { ...typography.display, color: colors.text },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',

@@ -5,7 +5,7 @@ import { colors } from './colors';
 /** React Native Paper 에 앱 컬러 토큰을 주입한 테마 */
 export const paperTheme: MD3Theme = {
   ...MD3LightTheme,
-  roundness: 6,
+  roundness: 10,
   colors: {
     ...MD3LightTheme.colors,
     primary: colors.primary,
