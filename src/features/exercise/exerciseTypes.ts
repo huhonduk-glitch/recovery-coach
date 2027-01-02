@@ -12,7 +12,8 @@ export type ExerciseCategory =
   | 'peExam'           // 체대입시 실기
   | 'resistance'       // 저항성
   | 'cardio'           // 유산소
-  | 'cooldown';        // 쿨다운 스트레칭
+  | 'cooldown'         // 쿨다운 스트레칭
+  | 'quick';           // 5분 루틴 (프로그램에만 쓴다)
 
 /**
  * 회복운동 4단계
@@ -94,6 +95,8 @@ export interface Program {
   progressionRule: string;
   /** 스스로 확인하는 통과 기준. 없으면 progressionRule 하나를 쓴다 */
   passCriteria?: string[];
+  /** 시작 전과 끝난 뒤에 똑같이 해 보는 동작. 느낌을 스스로 비교한다 */
+  selfCheck?: string;
   /** 중단해야 하는 기준 */
   stopRule: string;
   caution: string;

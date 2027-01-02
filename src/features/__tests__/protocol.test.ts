@@ -4,8 +4,8 @@ import { blockOf, exercisesFor, groupByBlock } from '@/features/exercise/workout
 
 import { makeAssessment } from './fixtures';
 
-// 웜업 루틴은 그 자체가 웜업이다
-const FULL = PROGRAMS.filter((p) => p.category !== 'dynamicWarmup');
+// 웜업 루틴은 그 자체가 웜업이고, 5분 루틴은 짧아서 나누지 않는다
+const FULL = PROGRAMS.filter((p) => p.category !== 'dynamicWarmup' && p.category !== 'quick');
 const minutes = (list: { estimatedSeconds: number }[]) =>
   list.reduce((s, e) => s + e.estimatedSeconds, 0) / 60;
 

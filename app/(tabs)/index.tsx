@@ -129,6 +129,11 @@ export default function HomeScreen() {
         />
       ) : null}
       <ListRow
+        title="5분 루틴"
+        desc="시간이 없는 날, 목과 어깨, 골반, 발목"
+        onPress={() => router.push('/workout/list/quick')}
+      />
+      <ListRow
         title="다른 운동"
         desc="재활, 근력, 달리기, 체대입시"
         onPress={() => router.push('/(tabs)/workout')}

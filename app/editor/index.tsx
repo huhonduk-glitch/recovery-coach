@@ -30,6 +30,7 @@ const CATEGORY_LABEL: Record<ExerciseCategory, string> = {
   resistance: '저항성',
   cardio: '유산소',
   cooldown: '쿨다운',
+  quick: '5분 루틴',
 };
 
 type Tab = 'exercise' | 'program';

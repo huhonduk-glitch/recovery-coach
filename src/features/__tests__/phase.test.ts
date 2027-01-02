@@ -90,6 +90,11 @@ describe('홈에 띄울 오늘 운동', () => {
     expect(pick([day(warmup.id), day('gone'), day('jump_phase2')])).toBe('jump_phase2');
   });
 
+  it('5분 루틴을 해도 하던 재활 순서가 바뀌지 않는다', () => {
+    const logs = [log('quick_neck'), log(knee(2).id)];
+    expect(todayProgram(PROGRAMS, logs, {})?.program.id).toBe(knee(2).id);
+  });
+
   it('통과 기준을 채우면 다음 단계, 4단계 뒤에는 기능성 운동', () => {
     expect(pick([day(knee(2).id)])).toBe(knee(2).id);
     expect(pick([day(knee(2).id)], passed(2))).toBe(knee(3).id);

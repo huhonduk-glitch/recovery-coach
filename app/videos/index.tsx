@@ -22,6 +22,7 @@ const CATEGORY_LABEL: Record<Exercise['category'], string> = {
   resistance: '저항성',
   cardio: '유산소',
   cooldown: '쿨다운',
+  quick: '5분 루틴',
 };
 
 type Filter = 'all' | 'hasVideo' | 'noVideo';

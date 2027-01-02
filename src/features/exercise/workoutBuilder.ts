@@ -52,12 +52,17 @@ export function getProgramExercise(program: Program, id: string): Exercise | und
   return { ...dosed, estimatedSeconds: estimateSeconds(dosed) + between + otherSide };
 }
 
-const FIXED_CATEGORIES: readonly ExerciseCategory[] = ['peExam', 'resistance', 'cardio'];
+const FIXED_CATEGORIES: readonly ExerciseCategory[] = [
+  'peExam',
+  'resistance',
+  'cardio',
+  'quick',
+];
 
 /**
  * 화면에 보여 줄 운동 목록.
  *
- * 설문을 했으면 장비·수준·시간에 맞춰 줄인다. 체대입시·저항성·유산소는 직접 고른
+ * 설문을 했으면 장비·수준·시간에 맞춰 줄인다. 체대입시·저항성·유산소·5분 루틴은 직접 고른
  * 훈련이고 순서와 양이 짜여 있으므로 줄이지 않는다.
  */
 export function exercisesFor(program: Program, assessment: Assessment | null): Exercise[] {

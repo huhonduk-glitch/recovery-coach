@@ -57,6 +57,17 @@ export const MENU: readonly MenuSection[] = [
     desc: '목적에 맞게 몸을 키우고 끌어올려요',
     groups: [
       {
+        label: '짧게',
+        items: [
+          {
+            id: 'quick',
+            label: '5분 루틴',
+            desc: '목과 어깨, 골반, 발목. 전후를 비교해요',
+            category: 'quick',
+          },
+        ],
+      },
+      {
         label: '저항성',
         items: [
           {
