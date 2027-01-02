@@ -3,6 +3,7 @@ import type { Program } from '@/features/exercise/exerciseTypes';
 import { JUMP_BOOST_PROGRAMS, JUMP_PHASE_PROGRAMS } from './jumpPrograms';
 import { overriddenProgram, withProgramOverrides } from './libraryOverrides';
 import { PROTOCOLS } from './protocols';
+import { QUICK_PROGRAMS } from './quickPrograms';
 import { CARDIO_PROGRAMS, RESISTANCE_PROGRAMS } from './trainingPrograms';
 
 /**
@@ -448,6 +449,7 @@ export const PROGRAMS: readonly Program[] = [
   // ---------- 체대입시 ----------
   ...JUMP_PHASE_PROGRAMS,
   ...JUMP_BOOST_PROGRAMS,
+  ...QUICK_PROGRAMS,
 ];
 
 const PROGRAM_MAP = new Map(PROGRAMS.map((p) => [p.id, p]));

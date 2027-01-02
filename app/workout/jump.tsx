@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Button, Card, PrivacyConsentCard, ProgramRow, Screen } from '@/components';
 import { JUMP_BOOST_PROGRAMS, JUMP_PHASE_PROGRAMS } from '@/data/jumpPrograms';
@@ -27,6 +27,9 @@ const ABILITIES = [
 ] as const;
 
 const CHART_COUNT = 8;
+
+/** 로그인 없이 열리는 자세 분석 화면 (체대입시 앱과 같은 것) */
+const MOTION_URL = 'https://huhonduk-glitch.github.io/physical-education-/motion/';
 
 /** 앱에서 고치거나 감춘 내용을 반영한 프로그램 */
 function current(programs: readonly Program[]): Program[] {
@@ -182,6 +185,18 @@ export default function JumpScreen() {
         <PrivacyConsentCard agreed={agreed} onToggle={() => setAgreed((v) => !v)} />
       ) : null}
 
+      <Card title="뛰는 자세 살펴보기">
+        <Text style={styles.body}>
+          옆에서 찍은 영상을 고르면 뛰는 순간과 착지, 관절 각도를 봐요. 자세 분석 화면이 새로 열리고,
+          영상은 이 기기 밖으로 나가지 않아요. 다른 사람을 찍을 때는 먼저 허락을 받아요.
+        </Text>
+        <Button
+          label="자세 분석 열기"
+          variant="outline"
+          onPress={() => void Linking.openURL(MOTION_URL)}
+        />
+      </Card>
+
       <Text style={styles.sectionTitle}>시기별 훈련</Text>
       <Text style={styles.sectionDesc}>
         1국면부터 순서대로 합니다. 다음 국면 기준은 각 훈련 안에 있어요.
@@ -218,6 +233,7 @@ const styles = StyleSheet.create({
   title: { ...typography.heading, color: colors.onPrimary },
   latest: { ...typography.measure, color: colors.onPrimary, marginTop: spacing.sm },
   heroNote: { ...typography.body, color: colors.onPrimaryMuted },
+  body: { ...typography.body, color: colors.text, marginBottom: spacing.md },
   note: { ...typography.small, color: colors.textMuted, marginTop: spacing.xs },
   lane: {
     height: 44,

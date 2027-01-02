@@ -7,6 +7,7 @@ import {
   Card,
   describeVolume,
   ExerciseFigure,
+  OptionButton,
   PainSlider,
   ProgressBar,
   SafetyNotice,
@@ -43,6 +44,8 @@ type Stage = 'before' | 'playing' | 'painCheck' | 'stopped' | 'finish';
 const clock = (s: number) =>
   `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 
+const RECHECK_ANSWERS = ['더 편해졌어요', '비슷해요', '더 불편해졌어요'] as const;
+
 const RPE_VALUES: RPE[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
 /**
@@ -67,6 +70,7 @@ export default function WorkoutPlayerScreen() {
   const [afterPain, setAfterPain] = useState<PainScore | null>(null);
   const [checkPain, setCheckPain] = useState<PainScore | null>(null);
   const [rpe, setRpe] = useState<RPE | null>(null);
+  const [recheck, setRecheck] = useState<(typeof RECHECK_ANSWERS)[number] | null>(null);
   const [completedIds, setCompletedIds] = useState<string[]>([]);
   const [easierMode, setEasierMode] = useState(false);
   const [adjustMessage, setAdjustMessage] = useState<string[] | null>(null);
@@ -157,12 +161,17 @@ export default function WorkoutPlayerScreen() {
         afterPainScore: afterPain,
         rpe,
         satisfaction: null,
-        memo: easierMode ? '중간에 강도를 낮춰서 진행했어요.' : '',
+        memo: [
+          easierMode ? '중간에 강도를 낮춰서 진행했어요.' : '',
+          recheck ? `다시 해 본 느낌: ${recheck}` : '',
+        ]
+          .filter(Boolean)
+          .join(' '),
         abortReason,
       };
       await logStorage.add(log);
     },
-    [program, completedIds, exercises.length, beforePain, afterPain, rpe, easierMode],
+    [program, completedIds, exercises.length, beforePain, afterPain, rpe, easierMode, recheck],
   );
 
   if (!program) {
@@ -201,6 +210,15 @@ export default function WorkoutPlayerScreen() {
         <Text style={styles.subtitle}>시작하기 전에 지금 상태를 알려 주세요.</Text>
 
         <PainSlider value={beforePain} onChange={setBeforePain} />
+
+        {program.selfCheck && !tooPainful ? (
+          <Card title="먼저 한 번 해 보세요">
+            <Text style={styles.body}>{program.selfCheck}</Text>
+            <Text style={styles.hint}>
+              느낌을 기억해 두세요. 끝나고 똑같이 다시 해 봐요. 아프면 하지 않아도 돼요.
+            </Text>
+          </Card>
+        ) : null}
 
         {tooPainful ? (
           <SafetyNotice
@@ -327,6 +345,25 @@ export default function WorkoutPlayerScreen() {
             title="운동 후 통증이 늘었어요"
             text="다음 루틴은 강도를 한 단계 낮춰서 안내해 드릴게요. 이런 일이 반복되면 전문가 상담을 권합니다."
           />
+        ) : null}
+
+        {program.selfCheck ? (
+          <Card title="처음 동작을 다시 해 보세요">
+            <Text style={styles.body}>{program.selfCheck}</Text>
+            {RECHECK_ANSWERS.map((a) => (
+              <OptionButton
+                key={a}
+                label={a}
+                selected={recheck === a}
+                onPress={() => setRecheck(a)}
+              />
+            ))}
+            <Text style={styles.hint}>
+              {recheck === '더 불편해졌어요'
+                ? '오늘은 여기서 쉬어요. 다음에는 움직이는 폭을 줄이고, 계속 불편하면 전문가와 상담하세요.'
+                : '바로 뒤의 느낌은 잠깐일 수 있어요. 나았는지를 재는 검사는 아니에요.'}
+            </Text>
+          </Card>
         ) : null}
 
         <Text style={styles.sectionTitle}>오늘 운동은 얼마나 힘들었나요?</Text>
@@ -518,6 +555,7 @@ const styles = StyleSheet.create({
   title: { ...typography.heading, color: colors.text, marginBottom: spacing.sm },
   subtitle: { ...typography.body, color: colors.textMuted, marginBottom: spacing.xl },
   sectionTitle: { ...typography.title, color: colors.text, marginTop: spacing.lg },
+  body: { ...typography.body, color: colors.text, marginBottom: spacing.sm },
   hint: { ...typography.small, color: colors.textMuted, marginBottom: spacing.md },
   exerciseName: { ...typography.exerciseName, color: colors.onPrimary },
   volume: { ...typography.heading, color: colors.tape, marginBottom: spacing.xs },

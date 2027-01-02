@@ -229,11 +229,11 @@ export function getExerciseVideos(exerciseId: string): ExerciseVideo[] {
 /**
  * 등록된 영상이 없을 때 쓸 유튜브 검색 링크.
  *
- * 검색어에 '재활' 을 넣어, 자극적인 운동 영상보다
- * 재활 성격의 영상이 위로 오게 한다.
+ * 아픈 부위 운동은 검색어에 '재활' 을 넣어, 자극적인 운동 영상보다
+ * 재활 성격의 영상이 위로 오게 한다. 나머지는 자세 영상을 찾는다.
  */
 export function buildSearchUrl(exerciseName: string, bodyRegionLabel: string | null): string {
-  const keyword = [exerciseName, bodyRegionLabel ?? '', '재활 운동 방법']
+  const keyword = [exerciseName, bodyRegionLabel ?? '', bodyRegionLabel ? '재활 운동 방법' : '운동 자세']
     .filter(Boolean)
     .join(' ');
   return `https://www.youtube.com/results?search_query=${encodeURIComponent(keyword)}`;

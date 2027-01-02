@@ -1,5 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
+import anklePump from '../../assets/clips/ankle-p1-02.mp4';
+import calfRaise from '../../assets/clips/ankle-p2-02.mp4';
 import kneeBend from '../../assets/clips/knee-p1-02.mp4';
 import quadSet from '../../assets/clips/knee-p1-01.mp4';
 import seatedLegRaise from '../../assets/clips/knee-p1-03.mp4';
@@ -33,6 +35,16 @@ export const EXERCISE_CLIPS: Record<string, ExerciseClip> = {
     poster: require('../../assets/clips/knee-p1-03.jpg'),
     note: '무릎이 처지면 들지 말고 쿼드셋부터 해요.',
   },
+  'ankle-p1-02': {
+    video: anklePump,
+    poster: require('../../assets/clips/ankle-p1-02.jpg'),
+    note: '그림은 허벅지가 붉게 보이지만, 발목을 크게 움직이는 데 집중해요.',
+  },
+  'ankle-p2-02': {
+    video: calfRaise,
+    poster: require('../../assets/clips/ankle-p2-02.jpg'),
+    note: '그림의 속도는 예시예요. 올린 뒤 2초 버티고 더 천천히 내려요.',
+  },
 };
 
 export interface Exercise3d {
@@ -41,10 +53,14 @@ export interface Exercise3d {
 }
 
 const BODY_3D = 'https://huhonduk-glitch.github.io/body3d/action.html';
+const HEEL_RAISE: Exercise3d = { url: `${BODY_3D}?move=rise&body=1`, label: '발꿈치 들기' };
 const SQUAT: Exercise3d = { url: `${BODY_3D}?move=squat&body=1`, label: '맨몸 스쿼트' };
 
 export const EXERCISE_3D: Record<string, Exercise3d> = {
   'func-01': SQUAT,
   'func-02': SQUAT,
+  'res-06': HEEL_RAISE,
+  'ankle-p2-02': HEEL_RAISE,
+  'res-07': { url: `${BODY_3D}?move=curl&body=1`, label: '팔꿈치 굽히기' },
   'jump-01': { url: `${BODY_3D}?move=longjump`, label: '제자리멀리뛰기' },
 };

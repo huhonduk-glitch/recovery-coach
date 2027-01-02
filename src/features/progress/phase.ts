@@ -79,7 +79,7 @@ const FIRST_PROGRAM = 'functional_basic';
  * 홈에 바로 띄울 오늘 운동 하나. 고르게 하지 않고 앱이 정한다.
  *
  * 지난번 운동을 잇되, 재활은 통과 기준을 채웠으면 다음 단계로 올리고
- * 지난번에 통증이 늘었으면 한 단계 내린다. 웜업만 한 날은 건너뛴다.
+ * 지난번에 통증이 늘었으면 한 단계 내린다. 웜업이나 5분 루틴만 한 날은 건너뛴다.
  * ⚠️ 제작자가 정한 규칙이며 검수 전이다.
  */
 export function todayProgram(
@@ -91,7 +91,7 @@ export function todayProgram(
   const find = (id: string) => programs.find((p) => p.id === id);
   const log = logs.find((l) => {
     const p = find(l.programId);
-    return p !== undefined && p.category !== 'dynamicWarmup';
+    return p !== undefined && p.category !== 'dynamicWarmup' && p.category !== 'quick';
   });
   const last = log && find(log.programId);
 

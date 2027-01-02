@@ -1,6 +1,6 @@
 # 리커버핏 Coach — 전문가 검수 요청서
 
-> 생성일: 2027-01-01 · `npm run review:packet` 로 자동 생성
+> 생성일: 2027-01-02 · `npm run review:packet` 로 자동 생성
 
 ---
 

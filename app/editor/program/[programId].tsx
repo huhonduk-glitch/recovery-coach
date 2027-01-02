@@ -35,6 +35,7 @@ const CATEGORIES: { value: ExerciseCategory; label: string }[] = [
   { value: 'resistance', label: '저항성' },
   { value: 'cardio', label: '유산소' },
   { value: 'cooldown', label: '쿨다운' },
+  { value: 'quick', label: '5분 루틴' },
 ];
 const LEVELS: { value: ExerciseLevel; label: string }[] = [
   { value: 'beginner', label: '초급' },

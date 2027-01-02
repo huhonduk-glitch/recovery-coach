@@ -34,6 +34,7 @@ describe('영상이 없어도 앱은 동작한다', () => {
     const url = buildSearchUrl('쿼드셋', '무릎');
     expect(decodeURIComponent(url)).toContain('재활 운동 방법');
     expect(decodeURIComponent(url)).toContain('무릎');
+    expect(decodeURIComponent(buildSearchUrl('덤벨 컬', null))).not.toContain('재활');
   });
 });
 
