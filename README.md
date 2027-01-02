@@ -119,7 +119,7 @@ npm run videos:check   # 몇 개 연결됐는지 확인
 > **링크는 되고, 파일은 안 됩니다.** 영상을 내려받아 앱에 넣는 것은 저작권 침해입니다.
 > 조회수가 높다고 안전한 영상은 아닙니다. 선정 기준은 VIDEO_GUIDE 를 따르세요.
 
-직접 만든 움직이는 그림과 3D 링크는 `src/data/exerciseMotions.ts`에 등록합니다. 원본과 고치는 법은 [assets/clips/README.md](assets/clips/README.md)에 있습니다.
+손으로 그린 움직이는 그림과 3D 링크는 `src/data/exerciseMotions.ts`, 3D 근육 영상은 `src/data/clips3d.ts`에 등록합니다. 원본과 고치는 법은 [assets/clips/README.md](assets/clips/README.md)에 있습니다.
 
 ## 동작 이미지 추가하기
 
