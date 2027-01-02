@@ -3,7 +3,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = [
   ...expoConfig,
   {
-    ignores: ['dist/*', 'node_modules/*', '.expo/*'],
+    ignores: ['tools/motion3d/**', 'dist/*', 'node_modules/*', '.expo/*'],
   },
   {
     // 테스트 파일과 jest 설정에서 쓰는 전역
